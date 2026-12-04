@@ -8,7 +8,7 @@
   :root { --bg:#ead3a6; --ink:#0f3b2c; --soft:#4b5a44; --field:#f5e8c6; --line:#a07a2a; --gold:#ecd391; --gold-deep:#8e6a1c; }
   * { box-sizing:border-box; }
   html,body { margin:0; background:var(--bg); color:var(--ink); }
-  body { background:linear-gradient(165deg,#f4e3bb 0%,#ead3a6 45%,#dcbd80 100%) fixed; }
+  body { background:linear-gradient(165deg,#f4e3bb 0%,#ead3a6 45%,#dcbd80 100%); }
   body { font-family: "Inter", system-ui, -apple-system, sans-serif; min-height:100vh; display:flex; justify-content:center; }
   #app { width:100%; max-width:430px; min-height:100vh; padding:28px 32px 28px; display:flex; flex-direction:column; }
   .top { font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--soft); }
@@ -52,9 +52,11 @@
   .card b { font-family:Georgia,serif; font-weight:400; font-size:19px; line-height:1.1; }
   .card span { font-size:12px; opacity:.75; line-height:1.25; }
   .card.on { background:var(--ink); color:var(--gold); }
-  body.dark { --ink:#f3e2b8; --soft:#d8c590; --line:#c9a24a; --gold-deep:#e2c371; background:linear-gradient(165deg,#15513d 0%,#0f3b2c 50%,#0a2a20 100%) fixed; }
+  body.dark { --ink:#f3e2b8; --soft:#d8c590; --line:#c9a24a; --gold-deep:#e2c371; background:linear-gradient(165deg,#15513d 0%,#0f3b2c 50%,#0a2a20 100%); }
   body.dark .next { background:#ecd391; color:#0f3b2c; border-color:#ecd391; }
   body.dark .next:disabled { opacity:.45; }
+  .dot { display:inline-block; width:11px; height:11px; border-radius:50%; margin-right:8px; border:1px solid rgba(15,59,44,.4); vertical-align:-1px; }
+  .pv { width:100%; max-height:230px; object-fit:cover; border-radius:8px; margin-bottom:12px; border:1px solid var(--line); }
   #print { display:none; }
   @media print {
     body { background:#fff; } #app { display:none; } #print { display:block; padding:24px; font-family:Georgia,serif; color:#000; }
@@ -80,16 +82,21 @@ const CONFIG = {
 
 /* ---------- CONTENT ---------- */
 const TYPES = [
-  ["silly","Silly challenges","Ridiculous dares and funny tasks"],
-  ["brain","Brain crackers","Riddles, puzzles, logic"],
-  ["trivia","Trivia","Facts and pop culture"],
-  ["guess","Guessing games","Charades, Who Am I?, clues"],
-  ["music","Music games","Name that tune, lyrics, karaoke"],
-  ["move","Moving games","Races, dance-offs, mini competitions"],
-  ["create","Creative games","Drawing, storytelling, improv"],
-  ["friend","Friendship quizzes","Who knows who best"],
+  ["silly","Silly challenges","Funny dares, ridiculous tasks"],
+  ["brain","Brain crackers","Riddles, puzzles, word games"],
+  ["trivia","Trivia","Pop culture, music, reality TV"],
+  ["guess","Guessing games","Emoji charades, Who Am I?"],
+  ["music","Music games","Name that tune, finish the lyric"],
+  ["move","Dance and move","Dance-offs, freeze, relay races"],
+  ["craft","Craft and create","Bracelets, painting, flowers, vision boards"],
+  ["friend","Who knows her best","Mr and Mrs style friendship quizzes"],
+  ["truth","Truths and confessions","Never have I ever, would you rather"],
+  ["heart","Heart-to-heart circle","Compliments, wishes, love letters, advice cards"],
+  ["glam","Glam and styling","Dress the bride, makeovers, photo booth"],
+  ["fortune","Fortune and manifesting","Tarot, horoscopes, predictions for her year"],
   ["mystery","Mystery games","Secret identities, detective clues"]
 ];
+const EXTRAS = ["Photo booth and props","Polaroid wall","A flower bar","Matching accessories","A signature mocktail","Handwritten notes","A bridal sash and tiara","Personalised gifts for her"];
 const SPOT = ["Please no","Rather not","I'll do it if called","I'm happy to do it","Put me on first"];
 const COMP = ["Here for the snacks","Casual","Competitive when it counts","I want the trophy","Fight me"];
 const GOOD = ["Song lyrics","Afrobeats and African pop culture","Reality TV","Movies and series","Celebrity gossip","Food and restaurants","Random facts","Sports","Fashion and beauty"];
@@ -136,6 +143,41 @@ function pickScreen(o){ // o: key, max, eyebrow, title, note, opts [[id,label,su
     valid:()=>arr(o.key).length>=(o.min||1) }));
 }
 
+
+function chipScreen(o){ // o: key, eyebrow, title, note, opts [[label,hex?]]
+  const labels=o.opts.map(x=>x[0]);
+  S(() => ({ eyebrow:o.eyebrow, html:`
+    <h2>${o.title}</h2>${o.note?`<p>${o.note}</p>`:""}
+    <div class="chips">${o.opts.map(([l,hex])=>`<button class="chip ${A[o.key]===l?"on":""}" data-v="${e(l)}">${hex?`<i class="dot" style="background:${hex}"></i>`:""}${l}</button>`).join("")}</div>
+    <label class="l">Or say it your way</label>
+    <input type="text" id="own" value="${labels.includes(A[o.key])?"":e(A[o.key])}" autocomplete="off" style="font-size:22px">`,
+    bind(){
+      document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{A[o.key]=b.dataset.v;save();render();});
+      const i=document.getElementById("own"); i.oninput=()=>{A[o.key]=i.value;save();document.querySelector(".next").disabled=!(A[o.key]||"").trim();document.querySelectorAll(".chip").forEach(c=>c.classList.remove("on"));};
+    }, valid:()=>!!(A[o.key]||"").trim() }));
+}
+function photoScreen(){
+  S(() => ({ eyebrow:`IF ${e(BR.toUpperCase())} WAS A PICTURE`, html:`
+    <h2>Send a picture that is <em>so her.</em></h2>
+    <p>A photo of anything that reminds you of her: an animal, a place, an object, a mood, a meme. Optional. It travels inside your answers PDF.</p>
+    ${A.photo?`<img class="pv" src="${A.photo}" alt="">`:""}
+    <input type="file" id="pic" accept="image/*" hidden>
+    <button class="big" id="pick" style="margin-top:0">${A.photo?"Choose a different picture":"Choose a picture"}</button>
+    <label class="l">What is it, and why is it her?</label>
+    <textarea id="f">${e(A.photoCap)}</textarea>`,
+    bind(){
+      onText("f","photoCap");
+      document.getElementById("pick").onclick=()=>document.getElementById("pic").click();
+      document.getElementById("pic").onchange=ev=>{
+        const f=ev.target.files[0]; if(!f) return;
+        const r=new FileReader(); r.onload=()=>{ const im=new Image(); im.onload=()=>{
+          const m=700, k=Math.min(1,m/Math.max(im.width,im.height)), c=document.createElement("canvas");
+          c.width=Math.round(im.width*k); c.height=Math.round(im.height*k); c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+          A.photo=c.toDataURL("image/jpeg",.72); save(); render(); }; im.src=r.result; };
+        r.readAsDataURL(f); };
+    }, valid:()=>true }));
+}
+
 // 0 intro
 S(() => ({ intro:true, html:`
   <div class="orn"></div>
@@ -156,6 +198,7 @@ pickScreen({ key:"love", max:3, eyebrow:"YOUR GAMES", title:`Which games would y
 pickScreen({ key:"nope", eyebrow:"YOUR GAMES", title:`Which ones make you <em>leave the room?</em>`, note:"Pick any. We'll keep them away from you.", opts:TYPES, noneLabel:"Nothing, I'm up for anything", min:1 });
 scaleScreen({ key:"spot", eyebrow:"YOU", title:`When the spotlight <em>lands on you.</em>`, opts:SPOT });
 scaleScreen({ key:"comp", eyebrow:"YOU", title:`How <em>competitive</em> are you?`, opts:COMP });
+pickScreen({ key:"extras", max:3, eyebrow:"THE LITTLE DETAILS", title:`What would make the night feel <em>special</em> to you?`, note:"Pick up to three. Think pretty, thoughtful, photo-worthy.", opts:EXTRAS.map(x=>[x,x,""]) });
 pickScreen({ key:"good", max:2, eyebrow:"YOU", title:`What are you <em>scarily good at</em> knowing?`, note:"Pick up to two. Trivia will be built around it.", opts:GOOD.map(x=>[x,x,""]) });
 textScreen({ key:"song", eyebrow:"KARAOKE ROULETTE", title:`Gun to your head, you have to sing. <em>What song?</em>`, label:"Song and artist", note:"Optional.", optional:true });
 
@@ -174,7 +217,15 @@ textScreen({ key:"never", area:true, eyebrow:"YOUR FILE", title:`One thing <em>$
 // bride block
 S(() => ({ eyebrow:`NOW, ABOUT ${e(BR.toUpperCase())}`, html:`
   <h2>A few questions about <em>the woman of the hour.</em></h2>
-  <p>You know her best. Four quick ones, all optional except the first.</p>`, valid:()=>true }));
+  <p>You know her best. First, the cute ones. One tap each.</p>`, valid:()=>true }));
+const ET=`IF ${BR.toUpperCase()} WAS A...`;
+chipScreen({ key:"cColor", eyebrow:ET, title:`If ${e(BR)} was a <em>colour.</em>`, note:"Pick the one that is her.",
+  opts:[["Emerald","#0f5a40"],["Champagne","#e6cf9f"],["Blush","#f0c6c0"],["Sunshine yellow","#f4c430"],["Royal blue","#27479b"],["Red","#c0262d"],["Lilac","#b9a3d9"],["Black","#1b1b1b"]] });
+chipScreen({ key:"cSeason", eyebrow:ET, title:`If ${e(BR)} was a <em>season.</em>`, opts:[["Spring"],["Summer"],["Autumn"],["Winter"],["Harmattan"],["Rainy season"]] });
+chipScreen({ key:"cDrink", eyebrow:ET, title:`If ${e(BR)} was a <em>drink.</em>`, opts:[["Sobolo"],["Matcha latte"],["Iced coffee"],["Hot chocolate"],["Sparkling anything"],["Fresh juice"]] });
+chipScreen({ key:"cGenre", eyebrow:ET, title:`If ${e(BR)} was a <em>film genre.</em>`, opts:[["Rom-com"],["Thriller"],["Musical"],["Period drama"],["Comedy"],["Fantasy"]] });
+chipScreen({ key:"cPlace", eyebrow:ET, title:`If ${e(BR)} was a <em>place.</em>`, note:"A city, a beach, a room, anywhere.", opts:[["Accra"],["Lagos"],["Paris"],["Dubai"],["Zanzibar"],["Cape Town"],["Her own living room"]] });
+photoScreen();
 scaleScreen({ key:"bspot", eyebrow:`${e(BR.toUpperCase())}`, title:`How does she handle <em>being the centre of attention?</em>`, note:"Be honest, this sets how gentle or cheeky we go.", opts:["Shy or embarrassed","Prefers the group","A little is fine","Fine when it's fun","She absolutely loves it"] });
 textScreen({ key:"banthem", eyebrow:`${e(BR.toUpperCase())}`, title:`Her <em>anthem.</em> The song she'd sing without being asked.`, label:"Song and artist", note:"Optional.", optional:true });
 textScreen({ key:"bword", eyebrow:`${e(BR.toUpperCase())}`, title:`A word or phrase only <em>her people</em> understand.`, label:"The word, and where it came from", area:true, note:"Optional. Could become a game.", optional:true });
@@ -206,8 +257,8 @@ function onText(id,key){
   el.oninput=()=>{A[key]=el.value;save();const n=document.querySelector(".next");const sc=screens[state.step]();if(n&&sc.valid)n.disabled=!sc.valid();};
 }
 const LABELS = {
-  name:"Name", love:"Games they'd enjoy", nope:"Games to avoid", spot:"Spotlight comfort (1-5)", comp:"Competitiveness (1-5)", good:"Scarily good at",
-  song:"Karaoke song", label:"Warning label", never:"She'd never guess", bspot:"Bride: attention comfort (1-5)", banthem:"Bride: anthem",
+  name:"Name", love:"Games they'd enjoy", nope:"Games to avoid", spot:"Spotlight comfort (1-5)", comp:"Competitiveness (1-5)", good:"Scarily good at", extras:"Little details they love",
+  song:"Karaoke song", label:"Warning label", never:"She'd never guess", cColor:"Sarah as a colour", cSeason:"Sarah as a season", cDrink:"Sarah as a drink", cGenre:"Sarah as a film genre", cPlace:"Sarah as a place", photoCap:"Her picture, and why", bspot:"Bride: attention comfort (1-5)", banthem:"Bride: anthem",
   bword:"Bride: inside word", bred:"Bride: red lines", bnote:"Note or wish for her", allergies:"Allergies", diet:"Diet"
 };
 const NAMES = Object.fromEntries(TYPES.map(t=>[t[0],t[1]])); NAMES.none="Nothing, up for anything";
@@ -215,6 +266,7 @@ function downloadPdf(){
   let h=`<h1>The Bridesmaid Files: ${e(A.name||"")}</h1>`;
   Object.keys(LABELS).forEach(k=>{ const v=A[k]; if(v===undefined||v===""||(Array.isArray(v)&&!v.length)) return;
     const out = Array.isArray(v) ? v.map(x=>NAMES[x]||x).join(", ") : v; h+=`<h3>${LABELS[k]}</h3><p>${e(out)}</p>`; });
+  if(A.photo) h+=`<h3>Her picture</h3><img src="${A.photo}" style="max-width:320px;max-height:320px">`;
   document.getElementById("print").innerHTML=h; window.print();
 }
 
