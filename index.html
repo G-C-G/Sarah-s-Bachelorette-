@@ -52,6 +52,9 @@
   .card b { font-family:Georgia,serif; font-weight:400; font-size:19px; line-height:1.1; }
   .card span { font-size:12px; opacity:.75; line-height:1.25; }
   .card.on { background:var(--ink); color:var(--gold); }
+  body.dark { --ink:#f3e2b8; --soft:#d8c590; --line:#c9a24a; --gold-deep:#e2c371; background:linear-gradient(165deg,#15513d 0%,#0f3b2c 50%,#0a2a20 100%) fixed; }
+  body.dark .next { background:#ecd391; color:#0f3b2c; border-color:#ecd391; }
+  body.dark .next:disabled { opacity:.45; }
   #print { display:none; }
   @media print {
     body { background:#fff; } #app { display:none; } #print { display:block; padding:24px; font-family:Georgia,serif; color:#000; }
@@ -220,6 +223,7 @@ function render(){
   const sc = screens[state.step]();
   const pct = (state.step/(screens.length-1))*100;
   const first = state.step===0, last = state.step===screens.length-1;
+  document.body.classList.toggle("dark", !!sc.intro);
   document.getElementById("app").innerHTML = `
     <div class="top">THE BRIDESMAID FILES</div>
     <div class="bar"><i style="width:${pct}%"></i></div>
