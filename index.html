@@ -355,21 +355,20 @@ scaleScreen({ key:"spot", eyebrow:"You", title:`When the spotlight <em>lands on 
 textScreen({ key:"song", eyebrow:"Karaoke roulette", title:`Gun to your head, you have to sing. <em>What song?</em>`, label:"Song and artist", note:"Optional.", optional:true });
 chipScreen({ key:"label", eyebrow:"Your file", title:`Your personal <em>warning label.</em>`, note:`Pick one or write your own. Becomes a clue for ${e(BR)} to match.`, opts:LABELS_CHIPS.map(x=>[x]) });
 textScreen({ key:"never", area:true, eyebrow:"Your file", title:`One thing <em>${e(BR)} would never guess</em> about you.`, label:"Your answer", note:"The main clue. Make it good." });
-(() => { const c=ctx(); S(() => Object.assign(meta(c), { html:`${head({eyebrow:"Your file",title:`If you were a <em>colour</em> and a <em>season.</em>`,note:`Tap one of each. Becomes a clue for ${e(BR)} to match.`},c.st)}
-  <div class="sws" data-grp="sColor" data-mode="single">${COLOUR_OPTS.map(([l,hex])=>`<button class="sw" data-v="${e(l)}"><i style="background:${hex}"></i>${l}</button>`).join("")}</div>
-  <label class="l">Season</label>
-  <div class="tiles" data-grp="sSeason" data-mode="single">${SEASONS.map(x=>`<button class="tile" style="min-height:56px;align-items:center" data-v="${x}">${x}</button>`).join("")}</div>`, valid:()=>true })); })();
-photoScreen({ key:"selfPhoto", max:1, capKey:"selfCap", capLabel:"What's the story?", eyebrow:"Your file", title:`A picture that is <em>so you.</em>`, note:`One photo that says you. Optional. Becomes a clue for ${e(BR)} to match.` });
 
 // 04 THE SARAH ARCHIVES (about Sarah, from everyone)
 THEME="file"; STAMP="Confidential"; CHAP=`04 · The ${BR} Archives`;
 const ET = `If ${BR} was a...`;
-chipScreen({ key:"cColor", eyebrow:ET, title:`If ${e(BR)} was a <em>colour.</em>`, note:"Pick the one that is her.", opts:COLOUR_OPTS });
-chipScreen({ key:"cSeason", eyebrow:ET, title:`If ${e(BR)} was a <em>season.</em>`, opts:SEASONS.map(x=>[x]) });
+(() => { const c=ctx(); S(() => Object.assign(meta(c), { html:`${head({eyebrow:ET,title:`If ${e(BR)} was a <em>season</em> and a <em>colour.</em>`,note:"Tap one of each. The one that is her."},c.st)}
+  <label class="l" style="margin-top:6px">Season</label>
+  <div class="tiles" data-grp="cSeason" data-mode="single">${SEASONS.map(x=>`<button class="tile" style="min-height:56px;align-items:center" data-v="${x}">${x}</button>`).join("")}</div>
+  <label class="l">Colour</label>
+  <div class="sws" data-grp="cColor" data-mode="single">${COLOUR_OPTS.map(([l,hex])=>`<button class="sw" data-v="${e(l)}"><i style="background:${hex}"></i>${l}</button>`).join("")}</div>`,
+  valid:()=>!!A.cSeason && !!A.cColor })); })();
 textScreen({ key:"banthem", eyebrow:BR, title:`Her <em>anthem.</em> The song she'd sing without being asked.`, label:"Song and artist", note:"Optional.", optional:true });
 textScreen({ key:"bword", area:true, eyebrow:BR, title:`A word or phrase only <em>her people</em> understand.`, label:"The word, and where it came from", note:"Optional. Could become a game.", optional:true });
 photoScreen({ key:"photos", max:3, capKey:"photoCap", capLabel:"What are they, and why are they her?", eyebrow:`Show us ${e(BR)}`, title:`Send pictures that are <em>so her.</em>`, note:`Up to three photos of anything that reminds you of her: an animal, a place, an object, a mood, a meme. Optional. We'll show ${e(BR)} all of them together, without saying who sent what.` });
-photoScreen({ key:"withPhoto", max:1, capKey:"withCap", capLabel:"What's the story?", eyebrow:`You and ${e(BR)}`, title:`Your favourite picture <em>with ${e(BR)} in it.</em>`, note:`One photo of the two of you, or the whole group. Optional.` });
+photoScreen({ key:"withPhoto", max:1, capKey:"withCap", capLabel:"What's the story?", eyebrow:`You and ${e(BR)}`, title:`A picture of <em>you and ${e(BR)}</em> together.`, note:`Your favourite one of the two of you. Optional.` });
 
 // 05 THE CONFIDENTIAL FILES (organiser only)
 THEME="forest"; STAMP="Organiser only"; CHAP="05 · Confidential";
@@ -406,15 +405,14 @@ const LABELS = {
   humour:`${BR}: sense of humour`, tease:`${BR}: comfort with teasing (1-5)`, bspot:`${BR}: attention comfort (1-5)`, talk:`${BR}: could talk about for hours`, talk_o:`${BR}: could talk about (other)`,
   sGames:`Games ${BR} would enjoy`, celebrated:`Would make ${BR} feel celebrated`,
   love:"Games they'd enjoy", nope:"Games to avoid", spot:"Spotlight comfort (1-5)", song:"Karaoke song", label:"Warning label", never:`${BR} would never guess`,
-  cColor:`${BR} as a colour`, cSeason:`${BR} as a season`, banthem:`${BR}: anthem`, bword:`${BR}: inside word`, photoCap:"Her pictures, and why", withCap:"Favourite picture with her: the story", sColor:"You as a colour", sSeason:"You as a season", selfCap:"Picture that is you: the story",
+  cColor:`${BR} as a colour`, cSeason:`${BR} as a season`, banthem:`${BR}: anthem`, bword:`${BR}: inside word`, photoCap:"Her pictures, and why", withCap:"Picture of you and her: the story",
   bred:`${BR}: red lines`, bnote:"Note or wish for her", allergies:"Allergies", diet:"Diet"
 };
 const NAMES = Object.fromEntries(TYPES.map(t=>[t[0],t[1]])); NAMES.none="Nothing, up for anything";
 function downloadPdf(){
   let h=`<h1>The Bridesmaid Files: ${e(A.name||"")}</h1><div class="sub">Confidential. For ${e(CONFIG.organiser)} only.</div>`;
   if(photos().length) h+=`<h3>Pictures that are ${e(BR)}</h3><div class="pics">${photos().map(src=>`<img src="${src}" alt="">`).join("")}</div>`;
-  if(photosOf("selfPhoto").length) h+=`<h3>A picture that is me</h3><div class="pics">${photosOf("selfPhoto").map(src=>`<img src="${src}" alt="">`).join("")}</div>`;
-  if(photosOf("withPhoto").length) h+=`<h3>Favourite picture with ${e(BR)}</h3><div class="pics">${photosOf("withPhoto").map(src=>`<img src="${src}" alt="">`).join("")}</div>`;
+  if(photosOf("withPhoto").length) h+=`<h3>Picture of me and ${e(BR)}</h3><div class="pics">${photosOf("withPhoto").map(src=>`<img src="${src}" alt="">`).join("")}</div>`;
   Object.keys(LABELS).forEach(k=>{ const v=A[k]; if(v===undefined||v===""||(Array.isArray(v)&&!v.length)) return;
     const out = Array.isArray(v) ? v.map(x=>NAMES[x]||x).join(", ") : v; h+=`<h3>${LABELS[k]}</h3><p>${e(out)}</p>`; });
   document.getElementById("print").innerHTML=h; window.print();
