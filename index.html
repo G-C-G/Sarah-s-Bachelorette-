@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Bridesmaid Files</title>
 <style>
-  :root { --bg:#ead3a6; --ink:#0f3b2c; --soft:#4b5a44; --field:#f5e8c6; --line:#b08d3e; --gold:#ecd391; }
+  :root { --bg:#ead3a6; --ink:#0f3b2c; --soft:#4b5a44; --field:#f5e8c6; --line:#a07a2a; --gold:#ecd391; --gold-deep:#8e6a1c; }
   * { box-sizing:border-box; }
   html,body { margin:0; background:var(--bg); color:var(--ink); }
   body { background:linear-gradient(165deg,#f4e3bb 0%,#ead3a6 45%,#dcbd80 100%) fixed; }
@@ -13,11 +13,12 @@
   #app { width:100%; max-width:430px; min-height:100vh; padding:28px 32px 28px; display:flex; flex-direction:column; }
   .top { font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--soft); }
   .bar { height:1px; background:var(--line); margin:10px 0 40px; position:relative; }
-  .bar i { position:absolute; left:0; top:-1px; height:3px; background:var(--ink); transition:width .3s; }
+  .bar i { position:absolute; left:0; top:-1px; height:3px; background:linear-gradient(90deg,#0f3b2c,#8e6a1c); transition:width .3s; }
   .eyebrow { font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--soft); margin-bottom:14px; }
   h1,h2 { font-family: "Instrument Serif", "Playfair Display", Georgia, "Times New Roman", serif; font-weight:400; line-height:1.02; letter-spacing:-.02em; margin:0 0 18px; }
   h1 { font-size:54px; } h2 { font-size:40px; }
-  h1 em,h2 em { font-style:italic; }
+  h1 em,h2 em { font-style:italic; color:var(--gold-deep); }
+  .orn { width:8px; height:8px; background:var(--gold-deep); transform:rotate(45deg); margin:6px 0 22px; }
   p { font-size:15px; line-height:1.45; color:var(--soft); margin:0 0 18px; }
   .screen { flex:1; display:flex; flex-direction:column; }
   .spacer { flex:1; }
@@ -32,7 +33,7 @@
   .scale { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-top:8px; }
   .scale button { aspect-ratio:3/4; border:1px solid rgba(15,59,44,.35); background:transparent; border-radius:6px; font-family:Georgia,serif; font-size:24px; color:var(--ink); cursor:pointer; }
   .scale button.on { background:var(--ink); color:var(--gold); border-color:var(--ink); }
-  .hint { font-family:Georgia,serif; font-style:italic; font-size:20px; margin-top:14px; min-height:26px; }
+  .hint { color:var(--gold-deep); font-family:Georgia,serif; font-style:italic; font-size:20px; margin-top:14px; min-height:26px; }
   .list { border-top:1px solid rgba(15,59,44,.3); margin-top:8px; }
   .list button { display:flex; justify-content:space-between; align-items:center; width:100%; text-align:left; background:transparent; border:0; border-bottom:1px solid rgba(15,59,44,.3); color:var(--ink); font-family:Georgia,serif; font-size:24px; padding:10px 14px; cursor:pointer; }
   .list button small { font:11px Inter,sans-serif; letter-spacing:.1em; }
@@ -44,7 +45,7 @@
   .next:disabled { opacity:.45; }
   .big { width:100%; height:50px; background:var(--ink); color:var(--gold); border:1px solid var(--line); border-radius:6px; font:600 12px inherit; letter-spacing:.14em; text-transform:uppercase; cursor:pointer; margin-top:10px; }
   .small { font-size:13px; }
-  .rule { border-top:1px solid var(--line); margin:26px 0; }
+  .rule { border-top:3px double var(--line); margin:26px 0; }
   .item { font-family:Georgia,serif; font-size:24px; margin:4px 0; }
   .cards { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:6px; }
   .card { text-align:left; border:1px solid var(--line); background:transparent; color:var(--ink); border-radius:8px; padding:12px; cursor:pointer; font:inherit; display:flex; flex-direction:column; gap:4px; min-height:78px; }
@@ -134,7 +135,8 @@ function pickScreen(o){ // o: key, max, eyebrow, title, note, opts [[id,label,su
 
 // 0 intro
 S(() => ({ intro:true, html:`
-  <div class="eyebrow">THE BRIDESMAID FILES</div>
+  <div class="orn"></div>
+  <div class="eyebrow">YOU'RE IN ON IT</div>
   <h1>Shh. ${e(BR)} <em>doesn't know.</em></h1>
   <p>We're building the games from your answers, so tell us what you'd actually enjoy. Tap, don't type. About four minutes. Your answers are confidential and for game purposes only.</p>
   <div class="rule"></div>
@@ -188,6 +190,7 @@ S(() => ({ eyebrow:"ALLERGIES", html:`
 
 // done
 S(() => ({ done:true, html:`
+  <div class="orn"></div>
   <div class="eyebrow">DONE</div>
   <h1>You're officially <em>in.</em></h1>
   <p>Thank you, ${e(A.name||"")}. Download your answers and send them to ${e(CONFIG.organiser)} privately, not in any chat ${e(BR)} is in. You can reopen this link on this device to change them.</p>
