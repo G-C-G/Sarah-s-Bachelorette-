@@ -406,7 +406,7 @@ textScreen({ key:"name", req:true, xl:true, eyebrow:"Name", title:`Who are we <e
 CHAP="01 · Intelligence report";
 chapter("01",`Chapter one · ${e(BR)}`,`The <em>intelligence report.</em>`,`A few quick questions about who ${e(BR)} is and how she likes to laugh.`);
 THEME="file"; STAMP="Confidential";
-chipScreen({ key:"humour", eyebrow:"Her humour", title:`What kind of humour is <em>most like ${e(BR)}?</em>`, opts:HUMOUR.map(x=>[x]) });
+pickScreen({ key:"humour", other:true, eyebrow:"Her humour", title:`What kinds of humour is <em>${e(BR)} into?</em>`, note:"Pick as many as fit her.", opts:HUMOUR.map(x=>[x,x,""]) });
 scaleScreen({ key:"tease", eyebrow:"Her humour", title:`How does she feel about being <em>playfully teased?</em>`, note:"This sets how cheeky the games can be.", opts:TEASE });
 scaleScreen({ key:"bspot", eyebrow:"Her spotlight", title:`How does she handle <em>being the centre of attention?</em>`, note:"Be honest, this sets how gentle or cheeky we go.", opts:["Shy or embarrassed","Prefers the group","A little is fine","Fine when it's fun","She absolutely loves it"] });
 pickScreen({ key:"talk", max:2, other:true, eyebrow:"Her interests", title:`What could ${e(BR)} <em>talk about for hours?</em>`, note:"Pick up to two. Trivia and conversation games get built around it.", opts:TALK.map(x=>[x,x,""]) });
@@ -414,7 +414,7 @@ pickScreen({ key:"talk", max:2, other:true, eyebrow:"Her interests", title:`What
 // 02 THE GAME PLAN (about Sarah)
 CHAP="02 · The game plan";
 pickScreen({ key:"sGames", max:3, list:true, eyebrow:"The game plan", title:`Which of these would <em>${e(BR)} enjoy most?</em>`, note:"Pick up to three. Think of her, not you.", opts:TYPES });
-pickScreen({ key:"celebrated", max:2, eyebrow:"The game plan", title:`What would make ${e(BR)} feel <em>genuinely celebrated?</em>`, note:"Pick up to two.", opts:CELEB.map(x=>[x,x,""]) });
+pickScreen({ key:"celebrated", eyebrow:"The game plan", title:`What would make ${e(BR)} feel <em>genuinely celebrated?</em>`, note:"Pick as many as fit her.", opts:CELEB.map(x=>[x,x,""]) });
 
 
 // 03 THE BRIDESMAID FILES (about you)
