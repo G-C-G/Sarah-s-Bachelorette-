@@ -56,6 +56,7 @@ body.t-file #app::after { content:""; position:absolute; inset:10px; border:1px 
 
 /* type */
 .eyebrow { display:flex; align-items:center; gap:10px; font:600 12.5px var(--sans); letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin:0 0 18px; }
+.eyebrow .opt { margin-left:auto; font:500 12.5px var(--sans); letter-spacing:.04em; text-transform:none; color:var(--muted); opacity:.9; }
 .eyebrow::before { content:""; width:6px; height:6px; background:var(--gold); transform:rotate(45deg); flex:none; }
 h1, h2 { font-family:var(--serif); font-weight:500; color:var(--ink); margin:0 0 16px; letter-spacing:-.012em; }
 h2 { font-size:clamp(40px,11.6vw,50px); line-height:1.0; }
@@ -228,14 +229,14 @@ const S = (fn) => screens.push(fn);
 let THEME="ivory", STAMP="", CHAP="";   // set before defining each chapter
 const ctx  = () => ({ th:THEME, st:STAMP, ch:CHAP });
 const meta = (c) => ({ theme:c.th==="ivory"?null:c.th, chap:c.ch });
-const head = (o, st) => `${st?`<div class="stamp">${st}</div>`:""}<div class="eyebrow">${o.eyebrow}</div><h2 class="${o.xl?"xl":""}">${o.title}</h2>${o.note?`<p class="lead">${o.note}</p>`:""}`;
+const head = (o, st) => `${st?`<div class="stamp">${st}</div>`:""}<div class="eyebrow">${o.eyebrow}${o.req?"":`<span class="opt">Optional</span>`}</div><h2 class="${o.xl?"xl":""}">${o.title}</h2>${o.note?`<p class="lead">${o.note}</p>`:""}`;
 
 function textScreen(o){
   const c=ctx();
   S(() => Object.assign(meta(c), { html:`${head(o,c.st)}
     <label class="l" for="f">${o.label}</label>
     ${o.area?`<textarea class="box" id="f">${e(A[o.key])}</textarea>`:`<input class="line" type="text" id="f" value="${e(A[o.key])}" autocomplete="off">`}`,
-    bind(){ onText("f",o.key); }, valid:()=>o.optional || !!(A[o.key]||"").trim() }));
+    bind(){ onText("f",o.key); }, valid:()=>!o.req || !!(A[o.key]||"").trim(), has:()=>!!(A[o.key]||"").trim() }));
 }
 function scaleScreen(o){
   const c=ctx();
@@ -243,7 +244,7 @@ function scaleScreen(o){
     <div class="spacer"></div>
     <div class="rows" data-grp="${o.key}" data-mode="single" data-num="1">
       ${o.opts.map((t,j)=>[t,j]).reverse().map(([t,j])=>`<button class="row sc" data-v="${j+1}"><span class="no">0${j+1}</span><span class="tx"><b>${t}</b></span></button>`).join("")}
-    </div>`, valid:()=>!!A[o.key] }));
+    </div>`, valid:()=>true, has:()=>!!A[o.key] }));
 }
 function pickScreen(o){ // list:true => editorial rows; else tiles. opts [[id,label,sub]]. other:true adds a free-text "something else".
   const c=ctx();
@@ -257,7 +258,7 @@ function pickScreen(o){ // list:true => editorial rows; else tiles. opts [[id,la
     </div>
     ${o.other?`<label class="l" for="oth">Something else</label><input class="line sm" type="text" id="oth" value="${e(A[o.key+"_o"])}" autocomplete="off">`:""}`,
     bind(){ if(o.other) onText("oth",o.key+"_o"); },
-    valid:()=>arr(o.key).length>=(o.min||1) || (!!o.other && !!(A[o.key+"_o"]||"").trim()) }));
+    valid:()=>true, has:()=>arr(o.key).length>0 || (!!o.other && !!(A[o.key+"_o"]||"").trim()) }));
 }
 function chipScreen(o){ // single pick + write-your-own. opts [[label,hex?]]
   const c=ctx(), labels=o.opts.map(x=>x[0]), sw=o.opts.some(x=>x[1]);
@@ -270,7 +271,7 @@ function chipScreen(o){ // single pick + write-your-own. opts [[label,hex?]]
     <label class="l" for="own">Or say it your way</label>
     <input class="line sm" type="text" id="own" value="${labels.includes(A[o.key])?"":e(A[o.key])}" autocomplete="off">`,
     bind(){ const i=document.getElementById("own"); i.oninput=()=>{A[o.key]=i.value;save();sync();}; },
-    valid:()=>!!(A[o.key]||"").trim() }));
+    valid:()=>true, has:()=>!!(A[o.key]||"").trim() }));
 }
 const photosOf = (k) => Array.isArray(A[k]) ? A[k] : [];
 const photos = () => photosOf("photos");
@@ -301,7 +302,7 @@ function photoScreen(o){ // o: key, max, capKey, capLabel, eyebrow, title, note
         const room=o.max-photosOf(o.key).length, files=Array.from(ev.target.files).slice(0,room), a=photosOf(o.key).slice();
         for(const f of files){ const d=await shrink(f); if(d) a.push(d); }
         A[o.key]=a; save(); render(); };
-    }, valid:()=>true }));
+    }, valid:()=>true, has:()=>photosOf(o.key).length>0 }));
 }
 function chapter(num, eyebrow, title, lead){
   const c=ctx();
@@ -320,7 +321,7 @@ S(() => ({ theme:"welcome", hd:`<span class="ring">${e(BR[0]||"S")}</span>`, bot
   <h1 class="hero">Shh.</h1>
   <div class="hero2">${e(BR)}</div>
   <div class="hero3">doesn't know.</div>
-  <p class="lead" style="margin-top:26px">We're building the games from your answers, so tell us what you'd actually enjoy. Tap, don't type. About six minutes. Your answers are confidential and for game purposes only.</p>
+  <p class="lead" style="margin-top:26px">We're building the games from your answers, so tell us what you'd actually enjoy. Tap, don't type. Skip anything you don't know or would rather not answer. About five minutes. Your answers are confidential and for game purposes only.</p>
   <div class="spacer"></div>
   <div class="meta">
     <div><span>When</span>${e(CONFIG.dateLine)}</div>
@@ -329,7 +330,7 @@ S(() => ({ theme:"welcome", hd:`<span class="ring">${e(BR[0]||"S")}</span>`, bot
   </div>
   <p class="fine"><strong style="color:var(--ink)">Do not</strong> share this link anywhere ${e(BR)} can see.</p>` }));
 
-textScreen({ key:"name", xl:true, eyebrow:"Name", title:`Who are we <em>dealing with?</em>`, label:"Your name", note:`Nicknames welcome. You'll be called by it, <strong>loudly</strong>.` });
+textScreen({ key:"name", req:true, xl:true, eyebrow:"Name", title:`Who are we <em>dealing with?</em>`, label:"Your name", note:`Nicknames welcome. You'll be called by it, <strong>loudly</strong>.` });
 
 // 01 THE INTELLIGENCE REPORT (about Sarah)
 CHAP="01 · Intelligence report";
@@ -352,7 +353,7 @@ chapter("03",`Chapter three · You`,`The <em>Bridesmaid Files.</em>`,"Now, about
 pickScreen({ key:"love", max:3, list:true, eyebrow:"Your games", title:`Which games would you <em>actually enjoy?</em>`, note:"Pick up to three. Be honest, this decides the night.", opts:TYPES });
 pickScreen({ key:"nope", list:true, eyebrow:"Your games", title:`Which ones make you <em>leave the room?</em>`, note:"Pick any. We'll keep them away from you.", opts:TYPES, noneLabel:"Nothing, I'm up for anything" });
 scaleScreen({ key:"spot", eyebrow:"You", title:`When the spotlight <em>lands on you.</em>`, opts:SPOT });
-textScreen({ key:"song", eyebrow:"Karaoke roulette", title:`Gun to your head, you have to sing. <em>What song?</em>`, label:"Song and artist", note:"Optional.", optional:true });
+textScreen({ key:"song", eyebrow:"Karaoke roulette", title:`Gun to your head, you have to sing. <em>What song?</em>`, label:"Song and artist", optional:true });
 chipScreen({ key:"label", eyebrow:"Your file", title:`Your personal <em>warning label.</em>`, note:`Pick one or write your own. Becomes a clue for ${e(BR)} to match.`, opts:LABELS_CHIPS.map(x=>[x]) });
 textScreen({ key:"never", area:true, eyebrow:"Your file", title:`One thing <em>${e(BR)} would never guess</em> about you.`, label:"Your answer", note:"The main clue. Make it good." });
 
@@ -364,25 +365,25 @@ const ET = `If ${BR} was a...`;
   <div class="tiles" data-grp="cSeason" data-mode="single">${SEASONS.map(x=>`<button class="tile" style="min-height:56px;align-items:center" data-v="${x}">${x}</button>`).join("")}</div>
   <label class="l">Colour</label>
   <div class="sws" data-grp="cColor" data-mode="single">${COLOUR_OPTS.map(([l,hex])=>`<button class="sw" data-v="${e(l)}"><i style="background:${hex}"></i>${l}</button>`).join("")}</div>`,
-  valid:()=>!!A.cSeason && !!A.cColor })); })();
-textScreen({ key:"banthem", eyebrow:BR, title:`Her <em>anthem.</em> The song she'd sing without being asked.`, label:"Song and artist", note:"Optional.", optional:true });
-textScreen({ key:"bword", area:true, eyebrow:BR, title:`A word or phrase only <em>her people</em> understand.`, label:"The word, and where it came from", note:"Optional. Could become a game.", optional:true });
-photoScreen({ key:"photos", max:3, capKey:"photoCap", capLabel:"What are they, and why are they her?", eyebrow:`Show us ${e(BR)}`, title:`Send pictures that are <em>so her.</em>`, note:`Up to three photos of anything that reminds you of her: an animal, a place, an object, a mood, a meme. Optional. We'll show ${e(BR)} all of them together, without saying who sent what.` });
-photoScreen({ key:"withPhoto", max:1, capKey:"withCap", capLabel:"What's the story?", eyebrow:`You and ${e(BR)}`, title:`A picture of <em>you and ${e(BR)}</em> together.`, note:`Your favourite one of the two of you. Optional.` });
+  valid:()=>true, has:()=>!!A.cSeason || !!A.cColor })); })();
+textScreen({ key:"banthem", eyebrow:BR, title:`Her <em>anthem.</em> The song she'd sing without being asked.`, label:"Song and artist", optional:true });
+textScreen({ key:"bword", area:true, eyebrow:BR, title:`A word or phrase only <em>her people</em> understand.`, label:"The word, and where it came from", note:"Could become a game.", optional:true });
+photoScreen({ key:"photos", max:3, capKey:"photoCap", capLabel:"What are they, and why are they her?", eyebrow:`Show us ${e(BR)}`, title:`Send pictures that are <em>so her.</em>`, note:`Up to three photos of anything that reminds you of her: an animal, a place, an object, a mood, a meme. We'll show ${e(BR)} all of them together, without saying who sent what.` });
+photoScreen({ key:"withPhoto", max:1, capKey:"withCap", capLabel:"What's the story?", eyebrow:`You and ${e(BR)}`, title:`A picture of <em>you and ${e(BR)}</em> together.`, note:`Your favourite one of the two of you.` });
 
 // 05 THE CONFIDENTIAL FILES (organiser only)
 THEME="forest"; STAMP="Organiser only"; CHAP="05 · Confidential";
 chapter("05",`Chapter five · Private`,`The <em>confidential files.</em>`,"For the organiser's eyes only. Red lines, wishes, and the last practical bits.");
-textScreen({ key:"bred", area:true, eyebrow:"Red lines", title:`Anything she'd <em>hate?</em>`, label:"Topics, jokes, or kinds of attention to avoid", note:"Optional. Only the organiser sees this.", optional:true });
-textScreen({ key:"bnote", area:true, eyebrow:"Advice and wishes", title:`One thing you want to <em>tell her,</em> or wish for her.`, label:"Optional", note:"Read out anonymously. She guesses who wrote it.", optional:true });
+textScreen({ key:"bred", area:true, eyebrow:"Red lines", title:`Anything she'd <em>hate?</em>`, label:"Topics, jokes, or kinds of attention to avoid", note:"Only the organiser sees this.", optional:true });
+textScreen({ key:"bnote", area:true, eyebrow:"Advice and wishes", title:`One thing you want to <em>tell her,</em> or wish for her.`, label:"Your note", note:"Read out anonymously. She guesses who wrote it.", optional:true });
 (() => { const c=ctx();
-S(() => Object.assign(meta(c), { html:`${head({eyebrow:"Allergies",title:`Anything you <em>can't eat?</em>`,note:"Optional. Skip it if there is nothing we should know."},c.st)}
+S(() => Object.assign(meta(c), { html:`${head({eyebrow:"Allergies",title:`Anything you <em>can't eat?</em>`,note:"Skip it if there is nothing we should know."},c.st)}
   <label class="l" for="f">Allergies, or anything else</label>
   <textarea class="box" id="f" style="min-height:140px">${e(A.allergies)}</textarea>
   <div class="tiles" style="margin-top:12px" data-grp="diet" data-mode="single" data-toggle="1">
     ${["Vegetarian","Vegan"].map(x=>`<button class="tile" style="min-height:56px;align-items:center" data-v="${x}">${x}</button>`).join("")}
   </div>`,
-  bind(){ onText("f","allergies"); }, nextLabel:"Lock it in.", valid:()=>true })); })();
+  bind(){ onText("f","allergies"); }, nextLabel:"Lock it in.", valid:()=>true, has:()=>true })); })();
 
 // done
 S(() => ({ theme:"forest", done:true, hd:`<span></span>`, html:`
@@ -433,7 +434,8 @@ function sync(){
     const max=+p.dataset.max, n=arr(p.dataset.for).filter(x=>x!=="none").length;
     p.innerHTML=Array.from({length:max},(_,i)=>`<i class="${i<n?"f":""}"></i>`).join("")+`<span>${n} of ${max} chosen</span>`;
   });
-  const nb=document.getElementById("n"); if(nb && cur && cur.valid) nb.disabled=!cur.valid();
+  const nb=document.getElementById("n");
+  if(nb && cur){ if(cur.valid) nb.disabled=!cur.valid(); nb.textContent = (cur.has && !cur.has()) ? "Skip" : (cur.nextLabel||"Continue"); }
 }
 document.getElementById("app").addEventListener("click", ev=>{
   const b=ev.target.closest("button[data-v]"); if(!b) return;
