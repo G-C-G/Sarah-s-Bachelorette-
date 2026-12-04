@@ -92,6 +92,7 @@ p.lead { font:400 17px/1.5 var(--sans); color:var(--text); margin:0 0 22px; max-
 .sw.on i { outline-color:var(--ink); transform:scale(1.05); }
 .sw.on { font-weight:700; }
 .maxed .row:not(.on), .maxed .tile:not(.on) { opacity:.55; }
+.locked { opacity:.3 !important; pointer-events:none; }
 
 /* picks counter */
 .pk { display:flex; align-items:center; gap:7px; margin:-6px 0 18px; font:500 14px var(--sans); color:var(--muted); }
@@ -143,15 +144,6 @@ textarea.box:focus { border-color:var(--ink); box-shadow:0 0 0 1px var(--ink); }
 
 /* photo */
 .pv { width:100%; max-height:240px; object-fit:cover; border:1px solid var(--ui); border-radius:3px; margin:0 0 12px; display:block; }
-
-@media (max-height:780px) {
-  .hero { font-size:clamp(96px,30vw,118px); }
-  .hero2 { font-size:clamp(52px,16vw,64px); margin-top:14px; }
-  .hero3 { font-size:clamp(42px,12.6vw,52px); }
-  .bar { margin-bottom:26px; }
-  p.lead { margin-bottom:16px; }
-  .meta div { padding:10px 0; }
-}
 .pvs { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:6px; }
 .pvs.one { grid-template-columns:1fr; } .pvs.one .pvt { aspect-ratio:4/3; }
 .pvt { position:relative; aspect-ratio:1; border:1px solid var(--ui); border-radius:3px; overflow:hidden; background:var(--field); padding:0; }
@@ -179,6 +171,69 @@ textarea.box:focus { border-color:var(--ink); box-shadow:0 0 0 1px var(--ink); }
   #print p { color:#000; font-size:14px; margin:0; line-height:1.4; }
   #print .pics { display:flex; gap:10px; flex-wrap:wrap; margin-top:6px; } #print .pics img { width:200px; height:200px; object-fit:cover; border:1px solid #bbb; }
 }
+
+/* ---------- NO-SCROLL LAYOUT: every screen fits the phone ---------- */
+html, body { height:100%; overflow:hidden; }
+#app { height:100vh; height:100dvh; min-height:0; overflow:hidden; padding:calc(10px + env(safe-area-inset-top)) 22px calc(10px + env(safe-area-inset-bottom)); }
+.hd { min-height:20px; }
+.bar { margin:8px 0 clamp(8px,2.4vh,24px); }
+.screen { min-height:0; }
+.nav { position:static; margin-top:auto; padding:clamp(6px,1.4vh,14px) 0 0; background:none; }
+.btn { height:clamp(44px,6.4vh,56px); }
+.eyebrow { margin-bottom:clamp(6px,1.4vh,14px); }
+h2 { font-size:clamp(26px,5.2vh,44px); line-height:1.02; margin-bottom:clamp(5px,1.2vh,12px); }
+h2.xl { font-size:clamp(30px,6.2vh,52px); }
+p.lead { font-size:clamp(13px,1.85vh,16px); line-height:1.38; margin-bottom:clamp(6px,1.4vh,16px); }
+label.l { margin:clamp(8px,1.8vh,20px) 0 5px; }
+input.line { font-size:clamp(24px,4.4vh,36px); padding:2px 0 clamp(4px,1vh,10px); }
+input.line.sm { font-size:clamp(19px,3.2vh,26px); }
+textarea.box { flex:1 1 auto; min-height:56px; resize:none; font-size:16px; padding:12px 14px; }
+.stamp { display:none; }
+@media (min-height:780px) { .stamp { display:block; margin-bottom:12px; } }
+.pk { margin:0 0 clamp(5px,1.1vh,12px); font-size:13.5px; }
+
+/* tiles + rows scale with the screen */
+.tiles { gap:clamp(5px,1.1vh,10px); }
+.tile { min-height:clamp(36px,5.8vh,62px); padding:clamp(5px,1vh,12px) 12px; font-size:clamp(13px,1.85vh,15.5px); line-height:1.18; align-items:center; }
+.tile.wide { min-height:clamp(34px,5.2vh,54px); }
+.tile.t2 { flex-direction:column; align-items:flex-start; justify-content:center; gap:1px; }
+.tile.t2 b { font:600 clamp(13px,1.85vh,15px)/1.15 var(--sans); }
+.tile .sub { display:none; font:400 11.5px/1.25 var(--sans); color:var(--muted); }
+@media (min-height:880px) { .tile .sub { display:block; } }
+.tile.on .sub { color:var(--sel-sub); }
+.row.sc { padding:clamp(9px,2.1vh,22px) 14px; }
+.row.sc b { font-size:clamp(14.5px,2.1vh,19px); }
+.sws { gap:clamp(8px,1.8vh,18px) 4px; }
+.sw { font-size:clamp(11.5px,1.6vh,13px); gap:clamp(4px,.9vh,9px); }
+.sw i { width:clamp(28px,5vh,54px); height:clamp(28px,5vh,54px); }
+.pvs { gap:8px; }
+.pvs.one { grid-template-columns:1fr; }
+.pvs.one .pvt { aspect-ratio:auto; height:clamp(86px,17vh,170px); }
+
+/* welcome, chapter openers, finale */
+.hero { font-size:clamp(66px,15.5vh,132px); line-height:.82; }
+.hero2 { font-size:clamp(38px,7.2vh,64px); margin-top:clamp(6px,1.6vh,18px); }
+.hero3 { font-size:clamp(32px,6vh,52px); }
+.meta { margin-top:clamp(8px,1.8vh,22px); }
+.meta div { padding:clamp(5px,1vh,10px) 0; font-size:clamp(13.5px,1.9vh,15.5px); }
+.fine { margin-top:clamp(6px,1.2vh,12px); font-size:clamp(12px,1.6vh,14px); }
+.num { font-size:clamp(90px,22vh,200px); margin:clamp(6px,2vh,18px) 0 clamp(10px,2.4vh,24px); }
+.chap-rule { margin-bottom:clamp(10px,2vh,20px); }
+.seal { width:clamp(54px,9vh,92px); height:clamp(54px,9vh,92px); margin:0 0 clamp(10px,2.4vh,26px); }
+.seal span { font-size:clamp(26px,4.6vh,46px); }
+@media (max-height:600px) {
+  h2 { font-size:clamp(24px,5vh,30px); }
+  .tile { min-height:32px; padding-top:4px; padding-bottom:4px; }
+  .tile.wide { min-height:30px; }
+  .tiles { gap:4px; }
+  .eyebrow { margin-bottom:6px; }
+  .bar { margin-bottom:8px; }
+  label.l { margin-top:6px; }
+  .sw i { width:26px; height:26px; }
+  .sws { gap:6px 4px; }
+  .nav { padding-top:6px; }
+  .btn { height:42px; }
+}
 </style>
 </head>
 <body class="t-welcome">
@@ -200,22 +255,22 @@ const CONFIG = {
 /* ---------- CONTENT ---------- */
 const TYPES = [
   ["person","Guess the person","Who said it? Who wrote it?"],
-  ["word","Guess the word","Charades, word association, clues"],
-  ["quiz","The bride quiz","How well do her friends really know her?"],
-  ["detective","The detective game","Clues, secret identities, a mystery"],
-  ["music","The music challenge","Name that tune, finish the lyric, karaoke"],
-  ["creative","The creative challenge","Drawing, styling, bracelets, painting, vision boards"],
-  ["physical","The physical challenge","Mini competitions, dance-offs, team relays"],
-  ["silly","The ridiculous challenge","Silly tasks that get everyone laughing"],
-  ["brain","The brain challenge","Trivia, riddles and brain teasers"],
-  ["friendship","The friendship challenge","Memories, inside jokes, personal revelations"],
-  ["truth","Truths and confessions","Never have I ever, would you rather"],
-  ["heart","Heart-to-heart circle","Compliments, wishes, love letters, advice cards"],
-  ["glam","Glam and styling","Dress the bride, makeovers, photo booth"],
-  ["fortune","Fortune and manifesting","Tarot, horoscopes, predictions for her year"]
+  ["word","Guess the word","Charades, word association"],
+  ["quiz","The bride quiz","How well do they know her?"],
+  ["detective","Detective game","Clues and secret identities"],
+  ["music","Music challenge","Name that tune, lyrics, karaoke"],
+  ["creative","Creative challenge","Drawing, bracelets, vision boards"],
+  ["physical","Physical challenge","Dance-offs, relays, team games"],
+  ["silly","Silly challenges","Ridiculous tasks and dares"],
+  ["brain","Brain teasers","Trivia, riddles, puzzles"],
+  ["friendship","Friendship quiz","Memories and inside jokes"],
+  ["truth","Truths and dares","Never have I ever, would you rather"],
+  ["heart","Heart-to-heart","Compliments, wishes, love letters"],
+  ["glam","Glam and styling","Dress the bride, makeovers"],
+  ["fortune","Fortunes","Tarot, horoscopes, her year ahead"]
 ];
 const HUMOUR = ["Clever, witty humour","Sarcasm and playful teasing","Silly and ridiculous humour","Dry humour and deadpan jokes","Dramatic storytelling","Dark humour","Random, unexpected humour","A mixture of everything"];
-const TEASE = ["Better to keep the teasing to a minimum","Prefers affectionate, lighthearted humour","Enjoys jokes but nothing too personal","Loves a little friendly banter","Gives as good as she gets"];
+const TEASE = ["Prefers affectionate, lighthearted humour","Loves a little friendly banter","Gives as good as she gets"];
 const TALK = ["Fashion and beauty","Health and medicine","Music","Relationships","Travel","Food","Celebrity culture","Films and TV","Business and money","Sport"];
 const CELEB = ["Beautiful decorations and thoughtful details","Funny moments and lots of laughter","Personalised games about her life","Heartfelt messages from her friends","Surprises and unexpected moments","Music, dancing and a party atmosphere","A glamorous, luxurious experience","Being surrounded by all her favourite people","Something unique nobody else would think of"];
 const SPOT = ["Please no","Rather not","I'll do it if called","I'm happy to do it","Put me on first"];
@@ -256,15 +311,15 @@ function scaleScreen(o){
       ${o.opts.map((t,j)=>[t,j]).reverse().map(([t,j])=>`<button class="row sc" data-v="${j+1}"><span class="no">0${j+1}</span><span class="tx"><b>${t}</b></span></button>`).join("")}
     </div>`, valid:()=>true, has:()=>!!A[o.key] }));
 }
-function pickScreen(o){ // list:true => editorial rows; else tiles. opts [[id,label,sub]]. other:true adds a free-text "something else".
+function pickScreen(o){ // tiles; opts [[id,label,sub]]. other:true adds a free-text "something else".
   const c=ctx();
   S(() => Object.assign(meta(c), { html:`${head(o,c.st)}
     ${o.max?`<div class="pk" data-for="${o.key}" data-max="${o.max}"></div>`:""}
-    <div class="${o.list?"rows":"tiles"}" data-grp="${o.key}" data-mode="multi" ${o.max?`data-max="${o.max}"`:""}>
-      ${o.opts.map(([id,l,sub],i)=>o.list
-        ? `<button class="row" data-v="${e(id)}"><span class="no">${pad(i+1)}</span><span class="tx"><b>${l}</b>${sub?`<i>${sub}</i>`:""}</span><span class="mk"></span></button>`
+    <div class="tiles" data-grp="${o.key}" data-mode="multi" ${o.max?`data-max="${o.max}"`:""} ${o.exclude?`data-exclude="${o.exclude}"`:""}>
+      ${o.opts.map(([id,l,sub])=> sub
+        ? `<button class="tile t2" data-v="${e(id)}"><b>${l}</b><span class="sub">${sub}</span></button>`
         : `<button class="tile" data-v="${e(id)}">${l}</button>`).join("")}
-      ${o.noneLabel?(o.list?`<button class="row" data-v="none"><span class="no">—</span><span class="tx"><b>${o.noneLabel}</b></span><span class="mk"></span></button>`:`<button class="tile wide" data-v="none">${o.noneLabel}</button>`):""}
+      ${o.noneLabel?`<button class="tile wide" data-v="none">${o.noneLabel}</button>`:""}
     </div>
     ${o.other?`<label class="l" for="oth">Something else</label><input class="line sm" type="text" id="oth" value="${e(A[o.key+"_o"])}" autocomplete="off">`:""}`,
     bind(){ if(o.other) onText("oth",o.key+"_o"); },
@@ -331,7 +386,7 @@ S(() => ({ theme:"welcome", hd:`<span class="ring">${e(BR[0]||"S")}</span>`, bot
   <h1 class="hero">Shh.</h1>
   <div class="hero2">${e(BR)}</div>
   <div class="hero3">doesn't know.</div>
-  <p class="lead" style="margin-top:26px">We're building the games from your answers, so tell us what you'd actually enjoy. Tap, don't type. Skip anything you don't know or would rather not answer. About five minutes. Your answers are confidential and for game purposes only.</p>
+  <p class="lead" style="margin-top:26px">Skip anything you don't know or would rather not answer. About five minutes. Your answers are confidential and for game purposes only. <strong style="color:var(--ink)">Make sure to get to the end and download the PDF to complete.</strong></p>
   <div class="spacer"></div>
   <div class="meta">
     <div><span>When</span>${e(CONFIG.dateLine)}</div>
@@ -344,7 +399,7 @@ textScreen({ key:"name", req:true, xl:true, eyebrow:"Name", title:`Who are we <e
 
 // 01 THE INTELLIGENCE REPORT (about Sarah)
 CHAP="01 · Intelligence report";
-chapter("01",`Chapter one · ${e(BR)}`,`The <em>intelligence report.</em>`,`You know her best. A few quick questions about who ${e(BR)} is and how she likes to laugh.`);
+chapter("01",`Chapter one · ${e(BR)}`,`The <em>intelligence report.</em>`,`A few quick questions about who ${e(BR)} is and how she likes to laugh.`);
 THEME="file"; STAMP="Confidential";
 chipScreen({ key:"humour", eyebrow:"Her humour", title:`What kind of humour is <em>most like ${e(BR)}?</em>`, opts:HUMOUR.map(x=>[x]) });
 scaleScreen({ key:"tease", eyebrow:"Her humour", title:`How does she feel about being <em>playfully teased?</em>`, note:"This sets how cheeky the games can be.", opts:TEASE });
@@ -360,8 +415,8 @@ pickScreen({ key:"celebrated", max:2, eyebrow:"The game plan", title:`What would
 // 03 THE BRIDESMAID FILES (about you)
 THEME="ivory"; STAMP=""; CHAP="03 · The Bridesmaid Files";
 chapter("03",`Chapter three · You`,`The <em>Bridesmaid Files.</em>`,"Now, about you. Tell us what you'd actually enjoy. The games get built from this, so be honest.");
-pickScreen({ key:"love", max:3, list:true, eyebrow:"Your games", title:`Which games would you <em>actually enjoy?</em>`, note:"Pick up to three. Be honest, this decides the night.", opts:TYPES });
-pickScreen({ key:"nope", list:true, eyebrow:"Your games", title:`Which ones make you <em>leave the room?</em>`, note:"Pick any. We'll keep them away from you.", opts:TYPES, noneLabel:"Nothing, I'm up for anything" });
+pickScreen({ key:"love", list:true, eyebrow:"Your games", title:`Which games would you <em>actually enjoy?</em>`, note:"Pick as many as you like. Be honest, this decides the night.", opts:TYPES });
+pickScreen({ key:"nope", list:true, eyebrow:"Your games", title:`Which ones make you <em>leave the room?</em>`, note:"Pick as many as you like. We'll keep them away from you.", opts:TYPES, noneLabel:"Nothing, I'm up for anything", exclude:"love" });
 scaleScreen({ key:"spot", eyebrow:"You", title:`When the spotlight <em>lands on you.</em>`, opts:SPOT });
 textScreen({ key:"song", eyebrow:"Karaoke roulette", title:`Gun to your head, you have to sing. <em>What song?</em>`, label:"Song and artist", optional:true });
 chipScreen({ key:"label", eyebrow:"Your file", title:`Your personal <em>warning label.</em>`, note:`Pick one or write your own. Becomes a clue for ${e(BR)} to match.`, opts:LABELS_CHIPS.map(x=>[x]) });
@@ -378,7 +433,7 @@ const ET = `If ${BR} was a...`;
   valid:()=>true, has:()=>!!A.cSeason || !!A.cColor })); })();
 textScreen({ key:"banthem", eyebrow:BR, title:`Her <em>anthem.</em> The song she'd sing without being asked.`, label:"Song and artist", optional:true });
 textScreen({ key:"bword", area:true, eyebrow:BR, title:`A word or phrase only <em>her people</em> understand.`, label:"The word, and where it came from", note:"Could become a game.", optional:true });
-photoScreen({ key:"photos", max:3, capKey:"photoCap", capLabel:"What are they, and why are they her?", eyebrow:`Show us ${e(BR)}`, title:`Send pictures that are <em>so her.</em>`, note:`Up to three photos of anything that reminds you of her: an animal, a place, an object, a mood, a meme. We'll show ${e(BR)} all of them together, without saying who sent what.` });
+photoScreen({ key:"photos", max:3, capKey:"photoCap", capLabel:"What are they, and why are they her?", eyebrow:`Show us ${e(BR)}`, title:`Send pictures that are <em>so her.</em>`, note:`Up to three photos that remind you of her: an animal, a place, a mood, a meme. We'll show ${e(BR)} all of them together, without saying who sent what.` });
 photoScreen({ key:"withPhoto", max:1, capKey:"withCap", capLabel:"What's the story?", eyebrow:`You and ${e(BR)}`, title:`A picture of <em>you and ${e(BR)}</em> together.`, note:`Your favourite one of the two of you.` });
 
 // 05 THE CONFIDENTIAL FILES (organiser only)
@@ -413,7 +468,7 @@ function onText(id,key){
 }
 const LABELS = {
   name:"Name",
-  humour:`${BR}: sense of humour`, tease:`${BR}: comfort with teasing (1-5)`, bspot:`${BR}: attention comfort (1-5)`, talk:`${BR}: could talk about for hours`, talk_o:`${BR}: could talk about (other)`,
+  humour:`${BR}: sense of humour`, tease:`${BR}: comfort with teasing (1-3)`, bspot:`${BR}: attention comfort (1-5)`, talk:`${BR}: could talk about for hours`, talk_o:`${BR}: could talk about (other)`,
   sGames:`Games ${BR} would enjoy`, celebrated:`Would make ${BR} feel celebrated`,
   love:"Games they'd enjoy", nope:"Games to avoid", spot:"Spotlight comfort (1-5)", song:"Karaoke song", label:"Warning label", never:`${BR} would never guess`,
   cColor:`${BR} as a colour`, cSeason:`${BR} as a season`, banthem:`${BR}: anthem`, bword:`${BR}: inside word`, photoCap:"Her pictures, and why", withCap:"Picture of you and her: the story",
@@ -454,6 +509,7 @@ function sync(){
       const on = Array.isArray(val) ? val.includes(b.dataset.v) : (val!==undefined && val!=="" && String(val)===b.dataset.v);
       b.classList.toggle("on",on); b.setAttribute("aria-pressed",on);
     });
+    if(g.dataset.exclude) g.querySelectorAll("[data-v]").forEach(b=>b.classList.toggle("locked", arr(g.dataset.exclude).includes(b.dataset.v)));
     if(g.dataset.max) g.classList.toggle("maxed", arr(key).filter(x=>x!=="none").length>=+g.dataset.max);
   });
   document.querySelectorAll(".pk").forEach(p=>{
@@ -470,7 +526,8 @@ document.getElementById("app").addEventListener("click", ev=>{
   if(g.dataset.mode==="multi"){
     let a=arr(key).slice(); const max=+g.dataset.max||0;
     if(v==="none") a=a.includes("none")?[]:["none"];
-    else { a=a.filter(x=>x!=="none"); if(a.includes(v)) a=a.filter(x=>x!==v); else if(!max||a.length<max) a.push(v); }
+    else { a=a.filter(x=>x!=="none"); if(g.dataset.exclude && arr(g.dataset.exclude).includes(v)) return;
+      if(a.includes(v)) a=a.filter(x=>x!==v); else if(!max||a.length<max) { a.push(v); if(key==="love") A.nope=arr("nope").filter(x=>x!==v); } }
     A[key]=a;
   } else {
     A[key] = (g.dataset.toggle && String(A[key])===v) ? "" : (g.dataset.num ? +v : v);
