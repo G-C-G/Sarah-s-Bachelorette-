@@ -151,14 +151,22 @@ textarea.box:focus { border-color:var(--ink); box-shadow:0 0 0 1px var(--ink); }
   p.lead { margin-bottom:16px; }
   .meta div { padding:10px 0; }
 }
+.pvs { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:6px; }
+.pvt { position:relative; aspect-ratio:1; border:1px solid var(--ui); border-radius:3px; overflow:hidden; background:var(--field); padding:0; }
+.pvt img { width:100%; height:100%; object-fit:cover; display:block; }
+.pvt .x { position:absolute; top:6px; right:6px; width:28px; height:28px; border-radius:50%; border:0; background:var(--emerald); color:var(--champagne); font:600 17px/1 var(--sans); cursor:pointer; }
+.pvt.add { display:flex; align-items:center; justify-content:center; text-align:center; border-style:dashed; font:500 14px/1.25 var(--sans); color:var(--ink); cursor:pointer; padding:8px; }
 @media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important; } .rv { opacity:1; } }
 
 /* print (answers PDF) */
 #print { display:none; }
 @media print {
-  body { background:#fff !important; } #app { display:none; } #print { display:block; padding:24px; font-family:Georgia,serif; color:#000; }
-  #print h1 { font-size:28px; color:#000; } #print h3 { font-size:12px; letter-spacing:.12em; text-transform:uppercase; margin:18px 0 2px; font-family:Arial,sans-serif; }
-  #print p { color:#000; font-size:14px; margin:0; }
+  @page { margin:16mm; }
+  body { background:#fff !important; } #app { display:none; } #print { display:block; font-family:Georgia,serif; color:#000; }
+  #print h1 { font:500 26px Georgia,serif; margin:0 0 4px; color:#103F32; } #print .sub { font:12px Arial,sans-serif; color:#555; margin:0 0 14px; letter-spacing:.08em; text-transform:uppercase; }
+  #print h3 { font:700 10.5px Arial,sans-serif; letter-spacing:.14em; text-transform:uppercase; margin:14px 0 2px; color:#555; }
+  #print p { color:#000; font-size:14px; margin:0; line-height:1.4; }
+  #print .pics { display:flex; gap:10px; flex-wrap:wrap; margin-top:6px; } #print .pics img { width:200px; height:200px; object-fit:cover; border:1px solid #bbb; }
 }
 </style>
 </head>
@@ -198,9 +206,7 @@ const HUMOUR = ["Clever, witty humour","Sarcasm and playful teasing","Silly and 
 const TEASE = ["Better to keep the teasing to a minimum","Prefers affectionate, lighthearted humour","Enjoys jokes but nothing too personal","Loves a little friendly banter","Gives as good as she gets"];
 const TALK = ["Fashion and beauty","Health and medicine","Music","Relationships","Travel","Food","Celebrity culture","Films and TV","Business and money","Sport"];
 const CELEB = ["Beautiful decorations and thoughtful details","Funny moments and lots of laughter","Personalised games about her life","Heartfelt messages from her friends","Surprises and unexpected moments","Music, dancing and a party atmosphere","A glamorous, luxurious experience","Being surrounded by all her favourite people","Something unique nobody else would think of"];
-const EXTRAS = ["Photo booth and props","Polaroid wall","A flower bar","Matching accessories","A signature mocktail","Handwritten notes","A bridal sash and tiara","Personalised gifts for her"];
 const SPOT = ["Please no","Rather not","I'll do it if called","I'm happy to do it","Put me on first"];
-const COMP = ["Here for the snacks","Casual","Competitive when it counts","I want the trophy","Fight me"];
 const LABELS_CHIPS = ["Handle with snacks","May disappear without warning","Will probably overthink this","Needs music to function","Can and will take 100 pictures","Not responsible for spontaneous decisions","May cause uncontrollable laughter","Comes with unsolicited advice"];
 
 /* ---------- STATE ---------- */
@@ -263,24 +269,34 @@ function chipScreen(o){ // single pick + write-your-own. opts [[label,hex?]]
     bind(){ const i=document.getElementById("own"); i.oninput=()=>{A[o.key]=i.value;save();sync();}; },
     valid:()=>!!(A[o.key]||"").trim() }));
 }
+const photos = () => Array.isArray(A.photos) ? A.photos : [];
+function shrink(file){
+  return new Promise(res=>{ const r=new FileReader(); r.onerror=()=>res(null);
+    r.onload=()=>{ const im=new Image(); im.onerror=()=>res(null);
+      im.onload=()=>{ const m=800,k=Math.min(1,m/Math.max(im.width,im.height)),cv=document.createElement("canvas");
+        cv.width=Math.round(im.width*k); cv.height=Math.round(im.height*k); cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);
+        res(cv.toDataURL("image/jpeg",.72)); };
+      im.src=r.result; };
+    r.readAsDataURL(file); });
+}
 function photoScreen(){
   const c=ctx();
-  S(() => Object.assign(meta(c), { html:`${head({eyebrow:`If ${e(BR)} was a picture`,title:`Send a picture that is <em>so her.</em>`,note:`A photo of anything that reminds you of her: an animal, a place, an object, a mood, a meme. Optional. It travels inside your answers PDF.`},c.st)}
-    ${A.photo?`<img class="pv" src="${A.photo}" alt="">`:""}
-    <input type="file" id="pic" accept="image/*" hidden>
-    <button class="btn line" id="pick" type="button">${A.photo?"Choose a different picture":"Choose a picture"}</button>
-    <label class="l" for="f">What is it, and why is it her?</label>
-    <textarea class="box" id="f" style="min-height:140px">${e(A.photoCap)}</textarea>`,
+  S(() => Object.assign(meta(c), { html:`${head({eyebrow:`Show us ${e(BR)}`,title:`Send pictures that are <em>so her.</em>`,note:`Up to three photos of anything that reminds you of her: an animal, a place, an object, a mood, a meme. Optional. We'll show ${e(BR)} all of them together, without saying who sent what.`},c.st)}
+    <div class="pvs">
+      ${photos().map((src,i)=>`<div class="pvt"><img src="${src}" alt=""><button class="x" type="button" data-rm="${i}" aria-label="Remove picture">×</button></div>`).join("")}
+      ${photos().length<3?`<button class="pvt add" id="pick" type="button">+ Add a picture</button>`:""}
+    </div>
+    <input type="file" id="pic" accept="image/*" multiple hidden>
+    <label class="l" for="f">What are they, and why are they her?</label>
+    <textarea class="box" id="f" style="min-height:120px">${e(A.photoCap)}</textarea>`,
     bind(){
       onText("f","photoCap");
-      document.getElementById("pick").onclick=()=>document.getElementById("pic").click();
-      document.getElementById("pic").onchange=ev=>{
-        const file=ev.target.files[0]; if(!file) return;
-        const r=new FileReader(); r.onload=()=>{ const im=new Image(); im.onload=()=>{
-          const m=700, k=Math.min(1,m/Math.max(im.width,im.height)), cv=document.createElement("canvas");
-          cv.width=Math.round(im.width*k); cv.height=Math.round(im.height*k); cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);
-          A.photo=cv.toDataURL("image/jpeg",.72); save(); render(); }; im.src=r.result; };
-        r.readAsDataURL(file); };
+      const pick=document.getElementById("pick"); if(pick) pick.onclick=()=>document.getElementById("pic").click();
+      document.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{ const a=photos().slice(); a.splice(+b.dataset.rm,1); A.photos=a; save(); render(); });
+      document.getElementById("pic").onchange=async ev=>{
+        const room=3-photos().length, files=Array.from(ev.target.files).slice(0,room), a=photos().slice();
+        for(const f of files){ const d=await shrink(f); if(d) a.push(d); }
+        A.photos=a; save(); render(); };
     }, valid:()=>true }));
 }
 function chapter(num, eyebrow, title, lead){
@@ -300,7 +316,7 @@ S(() => ({ theme:"welcome", hd:`<span class="ring">${e(BR[0]||"S")}</span>`, bot
   <h1 class="hero">Shh.</h1>
   <div class="hero2">${e(BR)}</div>
   <div class="hero3">doesn't know.</div>
-  <p class="lead" style="margin-top:26px">We're building the games from your answers, so tell us what you'd actually enjoy. Tap, don't type. About six minutes. Your answers are confidential and for game purposes only.</p>
+  <p class="lead" style="margin-top:26px">We're building the games from your answers, so tell us what you'd actually enjoy. Tap, don't type. About five minutes. Your answers are confidential and for game purposes only.</p>
   <div class="spacer"></div>
   <div class="meta">
     <div><span>When</span>${e(CONFIG.dateLine)}</div>
@@ -319,13 +335,12 @@ chipScreen({ key:"humour", eyebrow:"Her humour", title:`What kind of humour is <
 scaleScreen({ key:"tease", eyebrow:"Her humour", title:`How does she feel about being <em>playfully teased?</em>`, note:"This sets how cheeky the games can be.", opts:TEASE });
 scaleScreen({ key:"bspot", eyebrow:"Her spotlight", title:`How does she handle <em>being the centre of attention?</em>`, note:"Be honest, this sets how gentle or cheeky we go.", opts:["Shy or embarrassed","Prefers the group","A little is fine","Fine when it's fun","She absolutely loves it"] });
 pickScreen({ key:"talk", max:2, other:true, eyebrow:"Her interests", title:`What could ${e(BR)} <em>talk about for hours?</em>`, note:"Pick up to two. Trivia and conversation games get built around it.", opts:TALK.map(x=>[x,x,""]) });
-textScreen({ key:"compAbout", area:true, eyebrow:"Her competitive streak", title:`What does ${e(BR)} get <em>unusually competitive</em> about?`, label:"Your answer", note:"Optional. A board game, a diet, parking spots, anything.", optional:true });
 
 // 02 THE GAME PLAN (about Sarah)
 CHAP="02 · The game plan";
 pickScreen({ key:"sGames", max:3, list:true, eyebrow:"The game plan", title:`Which of these would <em>${e(BR)} enjoy most?</em>`, note:"Pick up to three. Think of her, not you.", opts:TYPES });
 pickScreen({ key:"celebrated", max:2, eyebrow:"The game plan", title:`What would make ${e(BR)} feel <em>genuinely celebrated?</em>`, note:"Pick up to two.", opts:CELEB.map(x=>[x,x,""]) });
-pickScreen({ key:"extras", max:3, eyebrow:"The little details", title:`What would make the night feel <em>special</em> to you?`, note:"Pick up to three. Think pretty, thoughtful, photo-worthy.", opts:EXTRAS.map(x=>[x,x,""]) });
+
 
 // 03 THE BRIDESMAID FILES (about you)
 THEME="ivory"; STAMP=""; CHAP="03 · The Bridesmaid Files";
@@ -333,7 +348,6 @@ chapter("03",`Chapter three · You`,`The <em>Bridesmaid Files.</em>`,"Now, about
 pickScreen({ key:"love", max:3, list:true, eyebrow:"Your games", title:`Which games would you <em>actually enjoy?</em>`, note:"Pick up to three. Be honest, this decides the night.", opts:TYPES });
 pickScreen({ key:"nope", list:true, eyebrow:"Your games", title:`Which ones make you <em>leave the room?</em>`, note:"Pick any. We'll keep them away from you.", opts:TYPES, noneLabel:"Nothing, I'm up for anything" });
 scaleScreen({ key:"spot", eyebrow:"You", title:`When the spotlight <em>lands on you.</em>`, opts:SPOT });
-scaleScreen({ key:"comp", eyebrow:"You", title:`How <em>competitive</em> are you?`, opts:COMP });
 textScreen({ key:"song", eyebrow:"Karaoke roulette", title:`Gun to your head, you have to sing. <em>What song?</em>`, label:"Song and artist", note:"Optional.", optional:true });
 chipScreen({ key:"label", eyebrow:"Your file", title:`Your personal <em>warning label.</em>`, note:`Pick one or write your own. Becomes a clue for ${e(BR)} to match.`, opts:LABELS_CHIPS.map(x=>[x]) });
 textScreen({ key:"never", area:true, eyebrow:"Your file", title:`One thing <em>${e(BR)} would never guess</em> about you.`, label:"Your answer", note:"The main clue. Make it good." });
@@ -344,9 +358,6 @@ const ET = `If ${BR} was a...`;
 chipScreen({ key:"cColor", eyebrow:ET, title:`If ${e(BR)} was a <em>colour.</em>`, note:"Pick the one that is her.",
   opts:[["Emerald","#0f5a40"],["Champagne","#e6cf9f"],["Blush","#f0c6c0"],["Sunshine yellow","#f4c430"],["Royal blue","#27479b"],["Red","#c0262d"],["Lilac","#b9a3d9"],["Black","#1b1b1b"]] });
 chipScreen({ key:"cSeason", eyebrow:ET, title:`If ${e(BR)} was a <em>season.</em>`, opts:[["Spring"],["Summer"],["Autumn"],["Winter"],["Harmattan"],["Rainy season"]] });
-chipScreen({ key:"cDrink", eyebrow:ET, title:`If ${e(BR)} was a <em>drink.</em>`, opts:[["Sobolo"],["Matcha latte"],["Iced coffee"],["Hot chocolate"],["Sparkling anything"],["Fresh juice"]] });
-chipScreen({ key:"cGenre", eyebrow:ET, title:`If ${e(BR)} was a <em>film genre.</em>`, opts:[["Rom-com"],["Thriller"],["Musical"],["Period drama"],["Comedy"],["Fantasy"]] });
-chipScreen({ key:"cPlace", eyebrow:ET, title:`If ${e(BR)} was a <em>place.</em>`, note:"A city, a beach, a room, anywhere.", opts:[["Accra"],["Lagos"],["Paris"],["Dubai"],["Zanzibar"],["Cape Town"],["Her own living room"]] });
 textScreen({ key:"banthem", eyebrow:BR, title:`Her <em>anthem.</em> The song she'd sing without being asked.`, label:"Song and artist", note:"Optional.", optional:true });
 textScreen({ key:"bword", area:true, eyebrow:BR, title:`A word or phrase only <em>her people</em> understand.`, label:"The word, and where it came from", note:"Optional. Could become a game.", optional:true });
 photoScreen();
@@ -370,7 +381,7 @@ S(() => ({ theme:"forest", done:true, hd:`<span></span>`, html:`
   <div class="seal rv" style="animation-delay:.1s"><span>${e(BR[0]||"S")}</span></div>
   <div class="eyebrow rv" style="animation-delay:.35s">Done</div>
   <h1 class="hero2 rv" style="margin-top:0;animation-delay:.5s">You're officially <em style="color:var(--champagne)">in.</em></h1>
-  <p class="lead rv" style="margin-top:22px;animation-delay:.8s">Thank you, ${e(A.name||"")}. Download your answers and send them to ${e(CONFIG.organiser)} privately, not in any chat ${e(BR)} is in. You can reopen this link on this device to change them.</p>
+  <p class="lead rv" style="margin-top:22px;animation-delay:.8s">Thank you, ${e(A.name||"")}. Download your answers and send them to ${e(CONFIG.organiser)} privately, not in any chat ${e(BR)} is in. Your pictures are inside the PDF. You can reopen this link on this device to change your answers.</p>
   <div class="spacer"></div>
   <button class="btn solid rv" id="dl" style="animation-delay:1.1s;width:100%">Download my answers (PDF)</button>
   <p class="fine rv" style="animation-delay:1.3s;text-align:center">Sealed. Confidential. For game purposes only.</p>`,
@@ -383,18 +394,18 @@ function onText(id,key){
 }
 const LABELS = {
   name:"Name",
-  humour:`${BR}: sense of humour`, tease:`${BR}: comfort with teasing (1-5)`, bspot:`${BR}: attention comfort (1-5)`, talk:`${BR}: could talk about for hours`, talk_o:`${BR}: could talk about (other)`, compAbout:`${BR}: unusually competitive about`,
-  sGames:`Games ${BR} would enjoy`, celebrated:`Would make ${BR} feel celebrated`, extras:"Little details they love",
-  love:"Games they'd enjoy", nope:"Games to avoid", spot:"Spotlight comfort (1-5)", comp:"Competitiveness (1-5)", song:"Karaoke song", label:"Warning label", never:`${BR} would never guess`,
-  cColor:`${BR} as a colour`, cSeason:`${BR} as a season`, cDrink:`${BR} as a drink`, cGenre:`${BR} as a film genre`, cPlace:`${BR} as a place`, banthem:`${BR}: anthem`, bword:`${BR}: inside word`, photoCap:"Her picture, and why",
+  humour:`${BR}: sense of humour`, tease:`${BR}: comfort with teasing (1-5)`, bspot:`${BR}: attention comfort (1-5)`, talk:`${BR}: could talk about for hours`, talk_o:`${BR}: could talk about (other)`,
+  sGames:`Games ${BR} would enjoy`, celebrated:`Would make ${BR} feel celebrated`,
+  love:"Games they'd enjoy", nope:"Games to avoid", spot:"Spotlight comfort (1-5)", song:"Karaoke song", label:"Warning label", never:`${BR} would never guess`,
+  cColor:`${BR} as a colour`, cSeason:`${BR} as a season`, banthem:`${BR}: anthem`, bword:`${BR}: inside word`, photoCap:"Her picture, and why",
   bred:`${BR}: red lines`, bnote:"Note or wish for her", allergies:"Allergies", diet:"Diet"
 };
 const NAMES = Object.fromEntries(TYPES.map(t=>[t[0],t[1]])); NAMES.none="Nothing, up for anything";
 function downloadPdf(){
-  let h=`<h1>The Bridesmaid Files: ${e(A.name||"")}</h1>`;
+  let h=`<h1>The Bridesmaid Files: ${e(A.name||"")}</h1><div class="sub">Confidential. For ${e(CONFIG.organiser)} only.</div>`;
+  if(photos().length) h+=`<h3>Pictures that are ${e(BR)}</h3><div class="pics">${photos().map(src=>`<img src="${src}" alt="">`).join("")}</div>`;
   Object.keys(LABELS).forEach(k=>{ const v=A[k]; if(v===undefined||v===""||(Array.isArray(v)&&!v.length)) return;
     const out = Array.isArray(v) ? v.map(x=>NAMES[x]||x).join(", ") : v; h+=`<h3>${LABELS[k]}</h3><p>${e(out)}</p>`; });
-  if(A.photo) h+=`<h3>Her picture</h3><img src="${A.photo}" style="max-width:320px;max-height:320px">`;
   document.getElementById("print").innerHTML=h; window.print();
 }
 
