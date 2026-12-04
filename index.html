@@ -408,7 +408,6 @@ chapter("01",`Chapter one · ${e(BR)}`,`The <em>intelligence report.</em>`,`A fe
 THEME="file"; STAMP="Confidential";
 pickScreen({ key:"humour", other:true, eyebrow:"Her humour", title:`What kinds of humour is <em>${e(BR)} into?</em>`, note:"Pick as many as fit her.", opts:HUMOUR.map(x=>[x,x,""]) });
 scaleScreen({ key:"tease", eyebrow:"Her humour", title:`How does she feel about being <em>playfully teased?</em>`, note:"This sets how cheeky the games can be.", opts:TEASE });
-scaleScreen({ key:"bspot", eyebrow:"Her spotlight", title:`How does she handle <em>being the centre of attention?</em>`, note:"Be honest, this sets how gentle or cheeky we go.", opts:["Shy or embarrassed","Prefers the group","A little is fine","Fine when it's fun","She absolutely loves it"] });
 pickScreen({ key:"talk", max:2, other:true, eyebrow:"Her interests", title:`What could ${e(BR)} <em>talk about for hours?</em>`, note:"Pick up to two. Trivia and conversation games get built around it.", opts:TALK.map(x=>[x,x,""]) });
 
 // 02 THE GAME PLAN (about Sarah)
@@ -444,7 +443,7 @@ photoScreen({ key:"withPhoto", max:1, capKey:"withCap", capLabel:"What's the sto
 // 05 THE CONFIDENTIAL FILES (organiser only)
 THEME="forest"; STAMP="Organiser only"; CHAP="05 · Confidential";
 chapter("05",`Chapter five · Private`,`The <em>confidential files.</em>`,"For the organiser's eyes only. Red lines, wishes, and the last practical bits.");
-textScreen({ key:"bred", area:true, eyebrow:"Red lines", title:`Anything she'd <em>hate?</em>`, label:"Topics, jokes, or kinds of attention to avoid", note:"Only the organiser sees this.", optional:true });
+textScreen({ key:"bred", area:true, eyebrow:"Before we plan the fun", title:`Anything we should <em>know first?</em>`, label:"Anything she'd dislike or rather we skip", note:"You know her. Games, jokes, topics, being put on the spot, surprises, anything personal. Nothing is too small. Only the organiser sees this.", optional:true });
 textScreen({ key:"bnote", area:true, eyebrow:"Advice and wishes", title:`One thing you want to <em>tell her,</em> or wish for her.`, label:"Your note", note:"Read out anonymously. She guesses who wrote it.", optional:true });
 (() => { const c=ctx();
 S(() => Object.assign(meta(c), { html:`${head({eyebrow:"Allergies",title:`Anything you <em>can't eat?</em>`,note:"Skip it if there is nothing we should know."},c.st)}
@@ -473,7 +472,7 @@ function onText(id,key){
 }
 const LABELS = {
   name:"Name",
-  humour:`${BR}: sense of humour`, tease:`${BR}: comfort with teasing (1-3)`, bspot:`${BR}: attention comfort (1-5)`, talk:`${BR}: could talk about for hours`, talk_o:`${BR}: could talk about (other)`,
+  humour:`${BR}: sense of humour`, tease:`${BR}: comfort with teasing (1-3)`, talk:`${BR}: could talk about for hours`, talk_o:`${BR}: could talk about (other)`,
   sGames:`Games ${BR} would enjoy`, celebrated:`Would make ${BR} feel celebrated`,
   love:"Games they'd enjoy", nope:"Games to avoid", spot:"Spotlight comfort (1-5)", song:"Karaoke song", label:"Warning label", never:`${BR} would never guess`,
   cColor:`${BR} as a colour`, cSeason:`${BR} as a season`, banthem:`${BR}: anthem`, bword:`${BR}: inside word`, photoCap:"Her pictures, and why", withCap:"Picture of you and her: the story",
