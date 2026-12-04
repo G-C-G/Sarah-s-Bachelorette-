@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Bride Files</title>
+<title>The Bridesmaid Files</title>
 <style>
   :root { --bg:#f1e3c4; --ink:#1e3d2b; --soft:#556152; --field:#faf2de; --line:#a89a6a; }
   * { box-sizing:border-box; }
@@ -45,6 +45,11 @@
   .small { font-size:13px; }
   .rule { border-top:1px solid rgba(30,61,43,.35); margin:26px 0; }
   .item { font-family:Georgia,serif; font-size:24px; margin:4px 0; }
+  .cards { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:6px; }
+  .card { text-align:left; border:1px solid var(--ink); background:transparent; color:var(--ink); border-radius:8px; padding:12px; cursor:pointer; font:inherit; display:flex; flex-direction:column; gap:4px; min-height:78px; }
+  .card b { font-family:Georgia,serif; font-weight:400; font-size:19px; line-height:1.1; }
+  .card span { font-size:12px; opacity:.75; line-height:1.25; }
+  .card.on { background:var(--ink); color:var(--bg); }
   #print { display:none; }
   @media print {
     body { background:#fff; } #app { display:none; } #print { display:block; padding:24px; font-family:Georgia,serif; color:#000; }
@@ -69,151 +74,106 @@ const CONFIG = {
 };
 
 /* ---------- CONTENT ---------- */
-const GAMES = [
-  { id:"predict", name:"Predict the Bride", sub:"Everyone guesses her answer. Confident and wrong costs you." },
-  { id:"guess",   name:"Guess the Bridesmaid", sub:"Your answers become clues. She has to work out who wrote what." },
-  { id:"karaoke", name:"Karaoke Roulette", sub:"A song, at a moment of our choosing, during the dancing." }
+const TYPES = [
+  ["silly","Silly challenges","Ridiculous dares and funny tasks"],
+  ["brain","Brain crackers","Riddles, puzzles, logic"],
+  ["trivia","Trivia","Facts and pop culture"],
+  ["guess","Guessing games","Charades, Who Am I?, clues"],
+  ["music","Music games","Name that tune, lyrics, karaoke"],
+  ["move","Moving games","Races, dance-offs, mini competitions"],
+  ["create","Creative games","Drawing, storytelling, improv"],
+  ["friend","Friendship quizzes","Who knows who best"],
+  ["mystery","Mystery games","Secret identities, detective clues"]
 ];
-const COMFORT = ["Please no","Rather not","I'll do it if called","I'm happy to do it","Put me on first"];
-
-const PREDICT = [
-  { q:"Arriving to things:", a:["Early","Fashionably late"] },
-  { q:"A trip with friends:", a:["She plans it","She turns up"] },
-  { q:"Weddings:", a:["She cries","She doesn't"] },
-  { q:"A text from a friend:", a:["Replies instantly","Replies in three business days"] },
-  { q:"The dance floor:", a:["First one on","Last one on"] },
-  { q:"A surprise party:", a:["She'll love it","She'll pretend to"] }
-];
-
-const ABOUT = [
-  { id:"role",  eyebrow:"YOUR FILE", title:"What are you, <em>in this group?</em>", note:"Pick one or write your own. This becomes a clue for her to match.",
-    chips:["The sensible one","The troublemaker","The mum","The comedian","The therapist","The party starter","The one who knows all the tea","The one who disappears and reappears"] },
-  { id:"label", eyebrow:"YOUR FILE", title:"Your personal <em>warning label.</em>", note:"Pick one or write your own.",
-    chips:["Handle with snacks","May disappear without warning","Will probably overthink this","Needs music to function","Can and will take 100 pictures","Not responsible for spontaneous decisions"] }
-];
+const SPOT = ["Please no","Rather not","I'll do it if called","I'm happy to do it","Put me on first"];
+const COMP = ["Here for the snacks","Casual","Competitive when it counts","I want the trophy","Fight me"];
+const GOOD = ["Song lyrics","Afrobeats and African pop culture","Reality TV","Movies and series","Celebrity gossip","Food and restaurants","Random facts","Sports","Fashion and beauty"];
+const LABELS_CHIPS = ["Handle with snacks","May disappear without warning","Will probably overthink this","Needs music to function","Can and will take 100 pictures","Not responsible for spontaneous decisions","May cause uncontrollable laughter","Comes with unsolicited advice"];
 
 /* ---------- STATE ---------- */
 let state = { step:0, a:{} };
 try { const s = JSON.parse(localStorage.getItem(CONFIG.storageKey)); if (s) state = s; } catch(e){}
 const save = () => { try { localStorage.setItem(CONFIG.storageKey, JSON.stringify(state)); } catch(e){} };
 const A = state.a;
+const BR = CONFIG.bride;
 
 /* ---------- SCREENS ---------- */
 const screens = [];
 const S = (fn) => screens.push(fn);
 const e = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const arr = (k) => Array.isArray(A[k]) ? A[k] : [];
+
+function textScreen(o){ // o: key, eyebrow, title, note, label, big, area, optional
+  S(() => ({ eyebrow:o.eyebrow, html:`
+    <h2>${o.title}</h2>${o.note?`<p>${o.note}</p>`:""}
+    <label class="l">${o.label}</label>
+    ${o.area?`<textarea id="f">${e(A[o.key])}</textarea>`:`<input type="text" id="f" value="${e(A[o.key])}" autocomplete="off">`}`,
+    bind(){ onText("f",o.key); }, valid:()=>o.optional || !!(A[o.key]||"").trim() }));
+}
+function scaleScreen(o){ // o: key, eyebrow, title, note, opts (ordered low->high)
+  S(() => ({ eyebrow:o.eyebrow, html:`
+    <h2>${o.title}</h2>${o.note?`<p>${o.note}</p>`:""}
+    <div class="list">${o.opts.map((c,j)=>`<button data-v="${j+1}" class="${A[o.key]==j+1?"on":""}">${c}<small>0${j+1}</small></button>`).reverse().join("")}</div>`,
+    bind(){ document.querySelectorAll(".list button").forEach(b=>b.onclick=()=>{A[o.key]=+b.dataset.v;save();render();}); },
+    valid:()=>!!A[o.key] }));
+}
+function pickScreen(o){ // o: key, max, eyebrow, title, note, opts [[id,label,sub]], noneLabel, min
+  S(() => ({ eyebrow:o.eyebrow, html:`
+    <h2>${o.title}</h2>${o.note?`<p>${o.note}</p>`:""}
+    <div class="cards">${o.opts.map(([id,l,sub])=>`<button class="card ${arr(o.key).includes(id)?"on":""}" data-v="${e(id)}"><b>${l}</b>${sub?`<span>${sub}</span>`:""}</button>`).join("")}</div>
+    ${o.noneLabel?`<div class="chips"><button class="chip ${arr(o.key).includes("none")?"on":""}" data-v="none">${o.noneLabel}</button></div>`:""}
+    ${o.max?`<p class="small" style="margin-top:12px">${arr(o.key).filter(x=>x!=="none").length} of ${o.max} picked</p>`:""}`,
+    bind(){ document.querySelectorAll(".card,.chip").forEach(b=>b.onclick=()=>{
+      let v=arr(o.key).slice(), id=b.dataset.v;
+      if(id==="none") v = v.includes("none")?[]:["none"];
+      else { v=v.filter(x=>x!=="none"); if(v.includes(id)) v=v.filter(x=>x!==id); else if(!o.max||v.length<o.max) v.push(id); }
+      A[o.key]=v; save(); render(); }); },
+    valid:()=>arr(o.key).length>=(o.min||1) }));
+}
 
 // 0 intro
 S(() => ({ intro:true, html:`
-  <div class="eyebrow">THE BRIDE FILES</div>
-  <h1>Shh. ${e(CONFIG.bride)} <em>doesn't know.</em></h1>
-  <p>You're in on it. A few short questions, about five minutes. Your answers are confidential and for game purposes only.</p>
+  <div class="eyebrow">THE BRIDESMAID FILES</div>
+  <h1>Shh. ${e(BR)} <em>doesn't know.</em></h1>
+  <p>We're building the games from your answers, so tell us what you'd actually enjoy. Tap, don't type. About four minutes. Your answers are confidential and for game purposes only.</p>
   <div class="rule"></div>
   <div class="eyebrow">${e(CONFIG.dateLine)}</div>
   <div class="item" style="font-style:italic">${e(CONFIG.timeLine)}</div>
   <p class="small">${e(CONFIG.venueLine)}</p>
-  <div class="rule"></div>
-  <div class="eyebrow">WHAT'S HAPPENING</div>
-  ${GAMES.map(g=>`<div class="item">${g.name}</div><p class="small">${g.sub}</p>`).join("")}
-  <p class="small">Plus advice and wishes for the bride, and a toast.</p>
   <div class="spacer"></div>
-  <p class="small"><strong>Do not</strong> share this link anywhere ${e(CONFIG.bride)} can see.</p>`,
+  <p class="small"><strong>Do not</strong> share this link anywhere ${e(BR)} can see.</p>`,
   nextLabel:"Begin", valid:()=>true }));
 
-// name
-S(() => ({ eyebrow:"NAME", html:`
-  <h2>Who are we <em>dealing with?</em></h2>
-  <label class="l">Your name</label>
-  <input type="text" id="name" value="${e(A.name)}" autocomplete="off">
-  <p class="small" style="margin-top:14px">Nicknames welcome. You'll be called by it, <strong>loudly</strong>.</p>`,
-  bind(){ onText("name","name"); }, valid:()=>!!(A.name||"").trim() }));
+textScreen({ key:"name", eyebrow:"NAME", title:`Who are we <em>dealing with?</em>`, label:"Your name", note:`Nicknames welcome. You'll be called by it, <strong>loudly</strong>.` });
 
-// comfort per game
-S(() => ({ eyebrow:"ON THE DAY", html:`
-  <h2>If you say no, we will <em>respect it.</em></h2>
-  <p>But please pick more than one of the three.</p>` , valid:()=>true }));
-GAMES.forEach((g,i)=> S(() => ({ eyebrow:`${i+1} OF ${GAMES.length}`, html:`
-  <h2>${g.name}</h2><p>${g.sub}</p>
-  <div class="list">${COMFORT.map((c,j)=>`<button data-v="${5-j}" class="${A["c_"+g.id]==5-j?"on":""}">${c}<small>0${5-j}</small></button>`).join("")}</div>`,
-  bind(){ document.querySelectorAll(".list button").forEach(b=>b.onclick=()=>{A["c_"+g.id]=+b.dataset.v;save();render();}); },
-  valid:()=>!!A["c_"+g.id] })));
+pickScreen({ key:"love", max:3, eyebrow:"YOUR GAMES", title:`Which games would you <em>actually enjoy?</em>`, note:"Pick up to three. Be honest, this decides the night.", opts:TYPES });
+pickScreen({ key:"nope", eyebrow:"YOUR GAMES", title:`Which ones make you <em>leave the room?</em>`, note:"Pick any. We'll keep them away from you.", opts:TYPES, noneLabel:"Nothing, I'm up for anything", min:1 });
+scaleScreen({ key:"spot", eyebrow:"YOU", title:`When the spotlight <em>lands on you.</em>`, opts:SPOT });
+scaleScreen({ key:"comp", eyebrow:"YOU", title:`How <em>competitive</em> are you?`, opts:COMP });
+pickScreen({ key:"good", max:2, eyebrow:"YOU", title:`What are you <em>scarily good at</em> knowing?`, note:"Pick up to two. Trivia will be built around it.", opts:GOOD.map(x=>[x,x,""]) });
+textScreen({ key:"song", eyebrow:"KARAOKE ROULETTE", title:`Gun to your head, you have to sing. <em>What song?</em>`, label:"Song and artist", note:"Optional.", optional:true });
 
-// bride: anthem + refusal
-S(() => ({ eyebrow:"KARAOKE ROULETTE", html:`
-  <h2>Gun to her head, she has to sing. <em>What song?</em></h2>
-  <label class="l">Song and artist</label>
-  <input type="text" id="anthem" value="${e(A.anthem)}" autocomplete="off">`,
-  bind(){ onText("anthem","anthem"); }, valid:()=>!!(A.anthem||"").trim() }));
-S(() => ({ eyebrow:"KARAOKE ROULETTE", html:`
-  <h2>And the song she'd <em>refuse to sing?</em></h2>
-  <p>Optional. We might hand it to her anyway.</p>
-  <label class="l">Song and artist</label>
-  <input type="text" id="refuse" value="${e(A.refuse)}" autocomplete="off">`,
-  bind(){ onText("refuse","refuse"); }, valid:()=>true }));
-
-// bride: word
-S(() => ({ eyebrow:`${e(CONFIG.bride.toUpperCase())}'S WORDS`, html:`
-  <h2>A word or phrase only <em>her people</em> understand.</h2>
-  <label class="l">The word</label>
-  <input type="text" id="word" value="${e(A.word)}" autocomplete="off">
-  <label class="l">Where did it come from?</label>
-  <textarea id="wordstory">${e(A.wordstory)}</textarea>`,
-  bind(){ onText("word","word"); onText("wordstory","wordstory"); }, valid:()=>!!(A.word||"").trim() }));
-
-// predictions
-PREDICT.forEach((p,i)=> S(() => ({ eyebrow:`PREDICT THE BRIDE ${String(i+1).padStart(2,"0")} OF ${String(PREDICT.length).padStart(2,"0")}`, html:`
-  <h2>${p.q}</h2>
-  <div class="two">${p.a.map(x=>`<button class="chip ${A["p"+i]===x?"on":""}" data-v="${e(x)}">${x}</button>`).join("")}</div>
-  <label class="l" style="text-transform:none;letter-spacing:0;font-size:14px">How sure are you?</label>
-  <div class="scale">${[1,2,3,4,5].map(n=>`<button data-n="${n}" class="${A["s"+i]===n?"on":""}">0${n}</button>`).join("")}</div>
-  <div class="hint">${["","Pure guess.","Probably.","Fairly sure.","Don't start with me.","I'd bet my phone."][A["s"+i]||0]}</div>`,
-  bind(){
-    document.querySelectorAll(".two .chip").forEach(b=>b.onclick=()=>{A["p"+i]=b.dataset.v;save();render();});
-    document.querySelectorAll(".scale button").forEach(b=>b.onclick=()=>{A["s"+i]=+b.dataset.n;save();render();});
-  }, valid:()=>!!A["p"+i] && !!A["s"+i] })));
-
-// notes
-S(() => ({ eyebrow:"THINGS I NEVER TOLD YOU", html:`
-  <h2>One thing you've always wanted to <em>tell her.</em></h2>
-  <p>Read out anonymously. She guesses who wrote it.</p>
-  <label class="l">Your note, optional</label>
-  <textarea id="note">${e(A.note)}</textarea>`,
-  bind(){ onText("note","note"); }, valid:()=>true }));
-S(() => ({ eyebrow:"ADVICE AND WISHES", html:`
-  <h2>One piece of advice or wish <em>for her marriage.</em></h2>
-  <label class="l">Optional</label>
-  <textarea id="advice">${e(A.advice)}</textarea>`,
-  bind(){ onText("advice","advice"); }, valid:()=>true }));
-
-// red lines
-S(() => ({ eyebrow:"RED LINES", html:`
-  <h2>Anything she'd <em>hate?</em></h2>
-  <p>Topics, jokes, or kinds of attention to avoid. Only the organiser sees this.</p>
-  <label class="l">Optional</label>
-  <textarea id="redlines">${e(A.redlines)}</textarea>`,
-  bind(){ onText("redlines","redlines"); }, valid:()=>true }));
-
-// about you
-ABOUT.forEach(q => S(() => ({ eyebrow:q.eyebrow, html:`
-  <h2>${q.title}</h2><p>${q.note}</p>
-  <div class="chips">${q.chips.map(c=>`<button class="chip ${A[q.id]===c?"on":""}" data-v="${e(c)}">${c}</button>`).join("")}</div>
+// warning label (chips + own)
+S(() => ({ eyebrow:"YOUR FILE", html:`
+  <h2>Your personal <em>warning label.</em></h2><p>Pick one or write your own. Becomes a clue for ${e(BR)} to match.</p>
+  <div class="chips">${LABELS_CHIPS.map(c=>`<button class="chip ${A.label===c?"on":""}" data-v="${e(c)}">${c}</button>`).join("")}</div>
   <label class="l">Or write your own</label>
-  <input type="text" id="own_${q.id}" value="${q.chips.includes(A[q.id])?"":e(A[q.id])}" autocomplete="off" style="font-size:22px">`,
+  <input type="text" id="own" value="${LABELS_CHIPS.includes(A.label)?"":e(A.label)}" autocomplete="off" style="font-size:22px">`,
   bind(){
-    document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{A[q.id]=b.dataset.v;save();render();});
-    const i=document.getElementById("own_"+q.id); i.oninput=()=>{A[q.id]=i.value;save();document.querySelector(".next").disabled=!(A[q.id]||"").trim();document.querySelectorAll(".chip").forEach(c=>c.classList.remove("on"));};
-  }, valid:()=>!!(A[q.id]||"").trim() })));
-S(() => ({ eyebrow:"YOUR FILE", html:`
-  <h2>One thing <em>she'd never guess</em> about you.</h2>
-  <p>This is the main clue. Make it good.</p>
-  <label class="l">Your answer</label>
-  <textarea id="never">${e(A.never)}</textarea>`,
-  bind(){ onText("never","never"); }, valid:()=>!!(A.never||"").trim() }));
-S(() => ({ eyebrow:"YOUR FILE", html:`
-  <h2>A completely <em>random fact</em> about you.</h2>
-  <label class="l">Optional</label>
-  <textarea id="fact">${e(A.fact)}</textarea>`,
-  bind(){ onText("fact","fact"); }, valid:()=>true }));
+    document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{A.label=b.dataset.v;save();render();});
+    const i=document.getElementById("own"); i.oninput=()=>{A.label=i.value;save();document.querySelector(".next").disabled=!(A.label||"").trim();document.querySelectorAll(".chip").forEach(c=>c.classList.remove("on"));};
+  }, valid:()=>!!(A.label||"").trim() }));
+textScreen({ key:"never", area:true, eyebrow:"YOUR FILE", title:`One thing <em>${e(BR)} would never guess</em> about you.`, label:"Your answer", note:"The main clue. Make it good." });
+
+// bride block
+S(() => ({ eyebrow:`NOW, ABOUT ${e(BR.toUpperCase())}`, html:`
+  <h2>A few questions about <em>the woman of the hour.</em></h2>
+  <p>You know her best. Four quick ones, all optional except the first.</p>`, valid:()=>true }));
+scaleScreen({ key:"bspot", eyebrow:`${e(BR.toUpperCase())}`, title:`How does she handle <em>being the centre of attention?</em>`, note:"Be honest, this sets how gentle or cheeky we go.", opts:["Shy or embarrassed","Prefers the group","A little is fine","Fine when it's fun","She absolutely loves it"] });
+textScreen({ key:"banthem", eyebrow:`${e(BR.toUpperCase())}`, title:`Her <em>anthem.</em> The song she'd sing without being asked.`, label:"Song and artist", note:"Optional.", optional:true });
+textScreen({ key:"bword", eyebrow:`${e(BR.toUpperCase())}`, title:`A word or phrase only <em>her people</em> understand.`, label:"The word, and where it came from", area:true, note:"Optional. Could become a game.", optional:true });
+textScreen({ key:"bred", area:true, eyebrow:"RED LINES", title:`Anything she'd <em>hate?</em>`, label:"Topics, jokes, or kinds of attention to avoid", note:"Optional. Only the organiser sees this.", optional:true });
+textScreen({ key:"bnote", area:true, eyebrow:"ADVICE AND WISHES", title:`One thing you want to <em>tell her,</em> or wish for her.`, label:"Optional", note:"Read out anonymously. She guesses who wrote it.", optional:true });
 
 // food
 S(() => ({ eyebrow:"ALLERGIES", html:`
@@ -221,9 +181,7 @@ S(() => ({ eyebrow:"ALLERGIES", html:`
   <p>Optional. Skip it if there is nothing we should know.</p>
   <label class="l">Allergies, or anything else</label>
   <textarea id="allergies">${e(A.allergies)}</textarea>
-  <div class="chips" style="margin-top:12px">
-    ${["Vegetarian","Vegan"].map(x=>`<button class="chip ${A.diet===x?"on":""}" data-v="${x}">${x}</button>`).join("")}
-  </div>`,
+  <div class="chips" style="margin-top:12px">${["Vegetarian","Vegan"].map(x=>`<button class="chip ${A.diet===x?"on":""}" data-v="${x}">${x}</button>`).join("")}</div>`,
   bind(){ onText("allergies","allergies"); document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{A.diet=A.diet===b.dataset.v?"":b.dataset.v;save();render();}); },
   nextLabel:"Lock it in.", valid:()=>true }));
 
@@ -231,7 +189,7 @@ S(() => ({ eyebrow:"ALLERGIES", html:`
 S(() => ({ done:true, html:`
   <div class="eyebrow">DONE</div>
   <h1>You're officially <em>in.</em></h1>
-  <p>Thank you, ${e(A.name||"")}. Download your answers and send them to ${e(CONFIG.organiser)} privately, not in any chat ${e(CONFIG.bride)} is in. You can reopen this link on this device to change them.</p>
+  <p>Thank you, ${e(A.name||"")}. Download your answers and send them to ${e(CONFIG.organiser)} privately, not in any chat ${e(BR)} is in. You can reopen this link on this device to change them.</p>
   <button class="big" id="dl">Download my answers (PDF)</button>`,
   bind(){ document.getElementById("dl").onclick=downloadPdf; } }));
 
@@ -241,15 +199,15 @@ function onText(id,key){
   el.oninput=()=>{A[key]=el.value;save();const n=document.querySelector(".next");const sc=screens[state.step]();if(n&&sc.valid)n.disabled=!sc.valid();};
 }
 const LABELS = {
-  name:"Name", c_predict:"Comfort: Predict the Bride (1-5)", c_guess:"Comfort: Guess the Bridesmaid (1-5)", c_karaoke:"Comfort: Karaoke Roulette (1-5)",
-  anthem:"Her go-to karaoke song", refuse:"Song she'd refuse", word:"Inside word", wordstory:"Where it came from",
-  note:"Things I never told you", advice:"Advice or wish for her marriage", redlines:"Red lines",
-  role:"Role in the group", label:"Warning label", never:"She'd never guess", fact:"Random fact", allergies:"Allergies", diet:"Diet"
+  name:"Name", love:"Games they'd enjoy", nope:"Games to avoid", spot:"Spotlight comfort (1-5)", comp:"Competitiveness (1-5)", good:"Scarily good at",
+  song:"Karaoke song", label:"Warning label", never:"She'd never guess", bspot:"Bride: attention comfort (1-5)", banthem:"Bride: anthem",
+  bword:"Bride: inside word", bred:"Bride: red lines", bnote:"Note or wish for her", allergies:"Allergies", diet:"Diet"
 };
+const NAMES = Object.fromEntries(TYPES.map(t=>[t[0],t[1]])); NAMES.none="Nothing, up for anything";
 function downloadPdf(){
-  let h=`<h1>The Bride Files: ${e(A.name||"")}</h1>`;
-  Object.keys(LABELS).forEach(k=>{ if(A[k]!==undefined&&A[k]!=="") h+=`<h3>${LABELS[k]}</h3><p>${e(A[k])}</p>`; });
-  PREDICT.forEach((p,i)=>{ if(A["p"+i]) h+=`<h3>Predict: ${e(p.q)}</h3><p>${e(A["p"+i])} (sure: ${A["s"+i]||"-"}/5)</p>`; });
+  let h=`<h1>The Bridesmaid Files: ${e(A.name||"")}</h1>`;
+  Object.keys(LABELS).forEach(k=>{ const v=A[k]; if(v===undefined||v===""||(Array.isArray(v)&&!v.length)) return;
+    const out = Array.isArray(v) ? v.map(x=>NAMES[x]||x).join(", ") : v; h+=`<h3>${LABELS[k]}</h3><p>${e(out)}</p>`; });
   document.getElementById("print").innerHTML=h; window.print();
 }
 
@@ -259,7 +217,7 @@ function render(){
   const pct = (state.step/(screens.length-1))*100;
   const first = state.step===0, last = state.step===screens.length-1;
   document.getElementById("app").innerHTML = `
-    <div class="top">${e(CONFIG.bride.toUpperCase())}'S BRIDE FILES</div>
+    <div class="top">THE BRIDESMAID FILES</div>
     <div class="bar"><i style="width:${pct}%"></i></div>
     <div class="screen">
       ${sc.eyebrow?`<div class="eyebrow">${sc.eyebrow}</div>`:""}
