@@ -297,7 +297,7 @@ const TYPES = [
   ["fortune","Fortunes","Tarot, horoscopes, her year ahead"]
 ];
 const HUMOUR = ["Clever, witty humour","Sarcasm and playful teasing","Silly and ridiculous humour","Dry humour and deadpan jokes","Dramatic storytelling","Dark humour","Random, unexpected humour","A mixture of everything"];
-const TEASE = ["Prefers affectionate, lighthearted humour","Loves a little friendly banter","Gives as good as she gets"];
+const TEASE = ["Keep it sweet, no teasing","Light, gentle teasing only","Friendly banter is fine","Bring it on, she gives it back"];
 const TALK = ["Fashion and beauty","Health and medicine","Music","Relationships","Travel","Food","Celebrity culture","Films and TV","Business and money","Sport"];
 const CELEB = ["Pretty details and decor","Lots of laughing","Messages from her people","Big surprises","Music and dancing","Glam and luxury","Her favourite people there","Something nobody has done before","Quiet, cosy moments"];
 const SPOT = ["Please no","Rather not","I'll do it if called","I'm happy to do it","Put me on first"];
@@ -448,7 +448,7 @@ CHAP="01 · Intelligence report";
 chapter("01",`Chapter one · ${e(BR)}`,`The <em>intelligence report.</em>`,`A few quick questions about who ${e(BR)} is and how she likes to laugh.`);
 THEME="file"; STAMP="";
 pickScreen({ key:"humour", other:true, eyebrow:"Her humour", title:`What kinds of humour is <em>${e(BR)} into?</em>`, note:"Pick as many as fit her.", opts:HUMOUR.map(x=>[x,x,""]) });
-scaleScreen({ key:"tease", eyebrow:"Her humour", title:`How does she feel about being <em>playfully teased?</em>`, note:"This sets how cheeky the games can be.", opts:TEASE });
+scaleScreen({ key:"tease", eyebrow:"Her humour", title:`How cheeky can we be <em>with ${e(BR)}?</em>`, note:"Pick her limit for playful teasing.", opts:TEASE });
 pickScreen({ key:"talk", max:2, other:true, eyebrow:"Her interests", title:`What could ${e(BR)} <em>talk about for hours?</em>`, note:"Pick up to two. Trivia and conversation games get built around it.", opts:TALK.map(x=>[x,x,""]) });
 
 // 02 THE GAME PLAN (about Sarah)
@@ -547,7 +547,7 @@ async function buildPdf(){
   text(`The Bridesmaid Files: ${A.name||""}`,20,true,"0.06 0.25 0.2"); gap(2); text(`Answers for ${CONFIG.organiser}`,10,false,"0.4 0.4 0.4"); gap(10);
   const sec=async(title,list,lbl)=>{ if(!list.length) return; gap(4); text(title.toUpperCase(),8.5,true,"0.45 0.36 0.15"); gap(2); for(let i=0;i<list.length;i+=2) await picRow(list.slice(i,i+2),(lbl||[]).slice(i,i+2)); };
   await sec(`Pictures that are ${BR}`,photos(),A.photoLabels||[]); await sec(`Picture of me and ${BR}`,photosOf("withPhoto"));
-  Object.keys(LABELS).forEach(k=>{ const v=A[k]; if(v===undefined||v===""||(Array.isArray(v)&&!v.length)) return; const out=Array.isArray(v)?v.map(x=>NAMES[x]||x).join(", "):v; gap(8); text(String(LABELS[k]).toUpperCase(),8.5,true,"0.45 0.36 0.15"); text(out,11,false,"0.1 0.1 0.1"); });
+  Object.keys(LABELS).forEach(k=>{ const v=A[k]; if(v===undefined||v===""||(Array.isArray(v)&&!v.length)) return; const out=SCALE_TXT[k]?`${v}: ${SCALE_TXT[k][v-1]||""}`:(Array.isArray(v)?v.map(x=>NAMES[x]||x).join(", "):v); gap(8); text(String(LABELS[k]).toUpperCase(),8.5,true,"0.45 0.36 0.15"); text(out,11,false,"0.1 0.1 0.1"); });
   pages.push(cur);
   if(imgs.length!==photos().length+photosOf("withPhoto").length) throw new Error("picture missing");
   // assemble
@@ -602,19 +602,20 @@ function onText(id,key){
 }
 const LABELS = {
   name:"Name",
-  humour:`${BR}: sense of humour`, tease:`${BR}: comfort with teasing (1-3)`, talk:`${BR}: could talk about for hours`, talk_o:`${BR}: could talk about (other)`,
+  humour:`${BR}: sense of humour`, tease:`${BR}: how cheeky we can be (1 = keep it sweet, 4 = bring it on)`, talk:`${BR}: could talk about for hours`, talk_o:`${BR}: could talk about (other)`,
   sGames:`Games ${BR} would enjoy`, celebrated:`Would make ${BR}'s night special`, celebrated_o:`Would make ${BR}'s night special (other)`, humour_o:`${BR}: sense of humour (other)`,
   love:"Games they'd enjoy", nope:"Games to avoid", spot:"Spotlight comfort (1-5)", song:"Karaoke song", label:"Warning label", never:`${BR} would never guess`,
   cColor:`${BR} as a colour`, cSeason:`${BR} as a season`, banthem:`${BR}: anthem`, bword:`${BR}: inside word`, photoCap:"Her pictures, and why", withCap:"Picture of you and her: the story",
   bred:`${BR}: red lines`, bnote:"Note or wish for her", allergies:"Allergies", diet:"Diet"
 };
 const NAMES = Object.fromEntries(TYPES.map(t=>[t[0],t[1]])); NAMES.none="Nothing, up for anything";
+const SCALE_TXT = { tease:TEASE, spot:SPOT };
 function sheetParts(){
   let h=`<h1>The Bridesmaid Files: ${e(A.name||"")}</h1><div class="sub">Confidential. For ${e(CONFIG.organiser)} only.</div>`, t=`THE BRIDESMAID FILES: ${A.name||""}\n`;
   if(photos().length) h+=`<h3>Pictures that are ${e(BR)}</h3><div class="pics">${photos().map((src,i)=>`<figure><img src="${src}" alt=""><figcaption>${e((A.photoLabels||[])[i]||"")}</figcaption></figure>`).join("")}</div>`;
   if(photosOf("withPhoto").length) h+=`<h3>Picture of me and ${e(BR)}</h3><div class="pics">${photosOf("withPhoto").map(src=>`<img src="${src}" alt="">`).join("")}</div>`;
   Object.keys(LABELS).forEach(k=>{ const v=A[k]; if(v===undefined||v===""||(Array.isArray(v)&&!v.length)) return;
-    const out = Array.isArray(v) ? v.map(x=>NAMES[x]||x).join(", ") : v; h+=`<h3>${LABELS[k]}</h3><p>${e(out)}</p>`; t+=`\n${LABELS[k]}: ${out}`; });
+    const out = SCALE_TXT[k] ? `${v}: ${SCALE_TXT[k][v-1]||""}` : (Array.isArray(v) ? v.map(x=>NAMES[x]||x).join(", ") : v); h+=`<h3>${LABELS[k]}</h3><p>${e(out)}</p>`; t+=`\n${LABELS[k]}: ${out}`; });
   const np=photos().length+photosOf("withPhoto").length; if(np) t+=`\n\n(${np} picture${np>1?"s":""} sent separately)`;
   return {h,t};
 }
