@@ -260,6 +260,8 @@ textarea.box { flex:1 1 auto; min-height:56px; resize:none; font-size:16px; padd
 #wa.alert { background:#E5483A; border-color:#E5483A; color:#fff; }
 .hr { display:flex; align-items:center; gap:12px; }
 .mu { width:26px; height:20px; border:0; background:none; color:var(--muted); display:grid; place-items:center; padding:0; cursor:pointer; }
+.tiles.cmp .tile { min-height:clamp(32px,4.4vh,46px); padding-top:clamp(3px,.6vh,8px); padding-bottom:clamp(3px,.6vh,8px); }
+.tiles.cmp ~ label.l { margin-top:clamp(4px,1vh,12px); }
 #confetti { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:50; }
 </style>
 </head>
@@ -341,13 +343,13 @@ function pickScreen(o){ // tiles; opts [[id,label,sub]]. other:true adds a free-
   const c=ctx();
   S(() => Object.assign(meta(c), { html:`${head(o,c.st)}
     ${o.max?`<div class="pk" data-for="${o.key}" data-max="${o.max}"></div>`:""}
-    <div class="tiles" data-grp="${o.key}" data-mode="multi" ${o.max?`data-max="${o.max}"`:""} ${o.exclude?`data-exclude="${o.exclude}"`:""}>
+    <div class="tiles ${o.other?"cmp":""}" data-grp="${o.key}" data-mode="multi" ${o.max?`data-max="${o.max}"`:""} ${o.exclude?`data-exclude="${o.exclude}"`:""}>
       ${o.opts.map(([id,l,sub])=> sub
         ? `<button class="tile t2" data-v="${e(id)}"><b>${l}</b><span class="sub">${sub}</span></button>`
         : `<button class="tile" data-v="${e(id)}">${l}</button>`).join("")}
       ${o.noneLabel?`<button class="tile wide" data-v="none">${o.noneLabel}</button>`:""}
     </div>
-    ${o.other?`<label class="l" for="oth">Something else</label><input class="line sm" type="text" id="oth" value="${e(A[o.key+"_o"])}" autocomplete="off">`:""}`,
+    ${o.other?`<label class="l" for="oth">${o.otherLabel||"Something else"}</label><input class="line sm" type="text" id="oth" value="${e(A[o.key+"_o"])}" placeholder="${e(o.otherHint||"")}" autocomplete="off">`:""}`,
     bind(){ if(o.other) onText("oth",o.key+"_o"); },
     valid:()=>true, has:()=>arr(o.key).length>0 || (!!o.other && !!(A[o.key+"_o"]||"").trim()) }));
 }
@@ -448,14 +450,14 @@ pickScreen({ key:"talk", max:2, other:true, eyebrow:"Her interests", title:`What
 
 // 02 THE GAME PLAN (about Sarah)
 CHAP="02 · The game plan";
-pickScreen({ key:"sGames", max:3, list:true, eyebrow:"Her kind of game", title:`Which games would <em>${e(BR)} love to play?</em>`, note:"Pick up to three. Think of her, not you.", opts:TYPES });
+pickScreen({ key:"sGames", max:3, list:true, other:true, otherLabel:"Your own game idea for her", otherHint:"Not on the list? Write it here", eyebrow:"Her kind of game", title:`Which games would <em>${e(BR)} love to play?</em>`, note:"Pick up to three. Think of her, not you.", opts:TYPES });
 pickScreen({ key:"celebrated", other:true, eyebrow:"Her perfect night", title:`What would make ${e(BR)}'s night <em>feel special?</em>`, note:"Tap every one that sounds like her.", opts:CELEB.map(x=>[x,x,""]) });
 
 
 // 03 THE BRIDESMAID FILES (about you)
 THEME="ivory"; STAMP=""; CHAP="03 · The Bridesmaid Files";
 chapter("03",`Chapter three · You`,`The <em>Bridesmaid Files.</em>`,"Now, about you. Tell us what you'd actually enjoy. The games get built from this, so be honest.");
-pickScreen({ key:"love", list:true, eyebrow:"Your games", title:`Which games would you <em>actually enjoy?</em>`, note:"Pick as many as you like. Be honest, this decides the night.", opts:TYPES });
+pickScreen({ key:"love", list:true, other:true, otherLabel:"Your own game idea", otherHint:"Not on the list? Write it here", eyebrow:"Your games", title:`Which games would you <em>actually enjoy?</em>`, note:"Pick as many as you like. Be honest, this decides the night.", opts:TYPES });
 pickScreen({ key:"nope", list:true, eyebrow:"Your games", title:`Which ones make you <em>leave the room?</em>`, note:"Pick as many as you like. We'll keep them away from you.", opts:TYPES, noneLabel:"Nothing, I'm up for anything", exclude:"love" });
 textScreen({ key:"song", eyebrow:"Karaoke roulette", title:`Gun to your head, you have to sing. <em>What song?</em>`, label:"Song and artist", optional:true });
 chipScreen({ key:"label", eyebrow:"Your file", title:`Your personal <em>warning label.</em>`, note:`Pick one or write your own. Becomes a clue for ${e(BR)} to match.`, opts:LABELS_CHIPS.map(x=>[x]) });
@@ -591,7 +593,7 @@ const LABELS = {
   name:"Name",
   humour:`${BR}: sense of humour`, talk:`${BR}: could talk about for hours`, talk_o:`${BR}: could talk about (other)`,
   sGames:`Games ${BR} would enjoy`, celebrated:`Would make ${BR}'s night special`, celebrated_o:`Would make ${BR}'s night special (other)`, humour_o:`${BR}: sense of humour (other)`,
-  love:"Games they'd enjoy", nope:"Games to avoid", song:"Karaoke song", label:"Warning label", never:`${BR} would never guess`,
+  love:"Games they'd enjoy", love_o:"Their own game idea", sGames_o:`Game idea for ${BR}`, nope:"Games to avoid", song:"Karaoke song", label:"Warning label", never:`${BR} would never guess`,
   banthem:`${BR}: anthem`, bword:`${BR}: inside word`, photoCap:"Her pictures, and why", withCap:"Picture of you and her: the story",
   bred:`${BR}: red lines`, bnote:"Note or wish for her", allergies:"Allergies", diet:"Diet"
 };
