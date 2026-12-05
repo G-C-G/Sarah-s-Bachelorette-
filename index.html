@@ -258,6 +258,8 @@ textarea.box { flex:1 1 auto; min-height:56px; resize:none; font-size:16px; padd
 .warn { border:1px solid #FF6B5E; background:rgba(255,107,94,.12); color:#FFD9D4; border-radius:4px; padding:clamp(8px,1.4vh,12px) 12px; margin:0 0 clamp(6px,1.2vh,12px); font:400 clamp(13px,1.8vh,15px)/1.35 var(--sans); }
 .warn b { display:block; color:#FF8A7F; font:700 clamp(11px,1.5vh,12.5px) var(--sans); letter-spacing:.14em; text-transform:uppercase; margin-bottom:2px; }
 #wa.alert { background:#E5483A; border-color:#E5483A; color:#fff; }
+.hr { display:flex; align-items:center; gap:12px; }
+.mu { width:26px; height:20px; border:0; background:none; color:var(--muted); display:grid; place-items:center; padding:0; cursor:pointer; }
 #confetti { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:50; }
 </style>
 </head>
@@ -306,7 +308,10 @@ const LABELS_CHIPS = ["Handle with snacks","May disappear without warning","Will
 /* ---------- STATE ---------- */
 let state = { step:0, a:{} };
 try { const s = JSON.parse(localStorage.getItem(CONFIG.storageKey)); if (s && s.a) state = s; } catch(e){}
-const save = () => { try { localStorage.setItem(CONFIG.storageKey, JSON.stringify(state)); } catch(e){} };
+const idbOpen=()=>new Promise((res,rej)=>{ try{ const r=indexedDB.open("bridesmaid-files",1); r.onupgradeneeded=()=>r.result.createObjectStore("kv"); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }catch(e){ rej(e); } });
+const idbSet=(v)=>idbOpen().then(d=>{ d.transaction("kv","readwrite").objectStore("kv").put(v,"pics"); }).catch(()=>{});
+const idbGet=()=>idbOpen().then(d=>new Promise(res=>{ const q=d.transaction("kv").objectStore("kv").get("pics"); q.onsuccess=()=>res(q.result); q.onerror=()=>res(null); })).catch(()=>null);
+const save = () => { idbSet({photos:state.a.photos||[],withPhoto:state.a.withPhoto||[],photoLabels:state.a.photoLabels||[]}); try { localStorage.setItem(CONFIG.storageKey, JSON.stringify(state)); } catch(e){ try { const lite=JSON.parse(JSON.stringify(state)); delete lite.a.photos; delete lite.a.withPhoto; localStorage.setItem(CONFIG.storageKey, JSON.stringify(lite)); } catch(_){} } };
 const A = state.a;
 const BR = CONFIG.bride;
 const arr = (k) => Array.isArray(A[k]) ? A[k] : [];
@@ -368,9 +373,9 @@ const photos = () => photosOf("photos");
 function shrink(file){
   return new Promise(res=>{ const r=new FileReader(); r.onerror=()=>res(null);
     r.onload=()=>{ const im=new Image(); im.onerror=()=>res(null);
-      im.onload=()=>{ const m=800,k=Math.min(1,m/Math.max(im.width,im.height)),cv=document.createElement("canvas");
+      im.onload=()=>{ const m=2000,k=Math.min(1,m/Math.max(im.width,im.height)),cv=document.createElement("canvas");
         cv.width=Math.round(im.width*k); cv.height=Math.round(im.height*k); cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);
-        res(cv.toDataURL("image/jpeg",.72)); };
+        res(cv.toDataURL("image/jpeg",.9)); };
       im.src=r.result; };
     r.readAsDataURL(file); });
 }
@@ -405,7 +410,7 @@ function photoScreen(o){ // o: key, max, eyebrow, title, note; either capKey+cap
         if(o.labelKey){ const l=(Array.isArray(A[o.labelKey])?A[o.labelKey]:[]).slice(); l.splice(i,1); A[o.labelKey]=l; } save(); render(); });
       document.getElementById("pic").onchange=async ev=>{
         const room=o.max-photosOf(o.key).length, files=Array.from(ev.target.files).slice(0,room), a=photosOf(o.key).slice(), first=a.length;
-        for(const f of files){ const d=await shrink(f); if(d) a.push(d); }
+        let bad=0; for(const f of files){ const d=await shrink(f); if(d) a.push(d); else bad++; } if(bad) alert("One picture couldn't be read. Please try a different one (JPG or PNG).");
         A[o.key]=a; if(o.labelKey) selPic=Math.min(first,a.length-1); save(); render(); };
     }, valid:()=>true, has:()=>photosOf(o.key).length>0 }); });
 }
@@ -536,14 +541,15 @@ async function buildPdf(){
   const newPage=()=>{ pages.push(cur); cur=[]; y=M; };
   const text=(str,size,bold,col)=>{ wrap(str,size,bold).forEach(l=>{ if(y+size*1.3>BOT) newPage(); cur.push(`BT /F${bold?2:1} ${size} Tf ${col} rg ${M} ${(PH-y-size).toFixed(1)} Td (${pdfEsc(l)}) Tj ET`); y+=size*1.4; }); };
   const gap=(n)=>{ y+=n; };
-  const picRow=async(list,lbls)=>{ const infos=await Promise.all(list.map(imgInfo)); const w=(CW-20)/3; let rowH=0, x=M; const row=[]; infos.forEach((im,i)=>{ if(!im) return; const h=w*im.h/im.w; rowH=Math.max(rowH,h); row.push({im,h,l:(lbls&&lbls[i])||""}); }); const lab=row.some(r=>r.l)?14:0;
+  const picRow=async(list,lbls)=>{ const infos=await Promise.all(list.map(imgInfo)); const w=(CW-14)/2; let rowH=0, x=M; const row=[]; infos.forEach((im,i)=>{ if(!im) return; const h=w*im.h/im.w; rowH=Math.max(rowH,h); row.push({im,h,l:(lbls&&lbls[i])||""}); }); const lab=row.some(r=>r.l)?14:0;
     if(y+rowH+lab>BOT) newPage();
-    row.forEach(({im,h,l})=>{ if(l) cur.push(`BT /F2 9 Tf 0.1 0.25 0.2 rg ${x.toFixed(1)} ${(PH-y-h-10).toFixed(1)} Td (${pdfEsc(l.length>26?l.slice(0,25)+"…":l)}) Tj ET`); imgs.push(im); cur.push(`q ${w.toFixed(1)} 0 0 ${h.toFixed(1)} ${x.toFixed(1)} ${(PH-y-h).toFixed(1)} cm /Im${imgs.length-1} Do Q`); x+=w+10; }); y+=rowH+lab+14; };
+    row.forEach(({im,h,l})=>{ if(l) cur.push(`BT /F2 9 Tf 0.1 0.25 0.2 rg ${x.toFixed(1)} ${(PH-y-h-10).toFixed(1)} Td (${pdfEsc(l.length>26?l.slice(0,25)+"…":l)}) Tj ET`); imgs.push(im); cur.push(`q ${w.toFixed(1)} 0 0 ${h.toFixed(1)} ${x.toFixed(1)} ${(PH-y-h).toFixed(1)} cm /Im${imgs.length-1} Do Q`); x+=w+14; }); y+=rowH+lab+14; };
   text(`The Bridesmaid Files: ${A.name||""}`,20,true,"0.06 0.25 0.2"); gap(2); text(`Answers for ${CONFIG.organiser}`,10,false,"0.4 0.4 0.4"); gap(10);
-  const sec=async(title,list,lbl)=>{ if(!list.length) return; gap(4); text(title.toUpperCase(),8.5,true,"0.45 0.36 0.15"); gap(2); for(let i=0;i<list.length;i+=3) await picRow(list.slice(i,i+3),(lbl||[]).slice(i,i+3)); };
+  const sec=async(title,list,lbl)=>{ if(!list.length) return; gap(4); text(title.toUpperCase(),8.5,true,"0.45 0.36 0.15"); gap(2); for(let i=0;i<list.length;i+=2) await picRow(list.slice(i,i+2),(lbl||[]).slice(i,i+2)); };
   await sec(`Pictures that are ${BR}`,photos(),A.photoLabels||[]); await sec(`Picture of me and ${BR}`,photosOf("withPhoto"));
   Object.keys(LABELS).forEach(k=>{ const v=A[k]; if(v===undefined||v===""||(Array.isArray(v)&&!v.length)) return; const out=Array.isArray(v)?v.map(x=>NAMES[x]||x).join(", "):v; gap(8); text(String(LABELS[k]).toUpperCase(),8.5,true,"0.45 0.36 0.15"); text(out,11,false,"0.1 0.1 0.1"); });
   pages.push(cur);
+  if(imgs.length!==photos().length+photosOf("withPhoto").length) throw new Error("picture missing");
   // assemble
   const parts=[]; const offs=[]; let len=0; const push=(x)=>{ const u=typeof x==="string"?Uint8Array.from(x,c=>c.charCodeAt(0)&255):x; parts.push(u); len+=u.length; };
   const obj=(n,body)=>{ offs[n]=len; push(`${n} 0 obj\n`); push(body); push(`\nendobj\n`); };
@@ -565,15 +571,28 @@ async function buildPdf(){
   push(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`);
   return new Blob(parts,{type:"application/pdf"});
 }
-let pdfReady=null;
-function preparePdf(){ pdfReady=buildPdf().then(b=>new File([b],`Bridesmaid-Files-${(A.name||"answers").replace(/[^\w-]+/g,"-")}.pdf`,{type:"application/pdf"})).catch(()=>null); return pdfReady; }
+let pdfReady=null, pdfStamp="";
+function preparePdf(){ pdfStamp=JSON.stringify(A); pdfReady=buildPdf().then(b=>new File([b],`Bridesmaid-Files-${(A.name||"answers").replace(/[^\w-]+/g,"-")}.pdf`,{type:"application/pdf"})).catch(()=>null); return pdfReady; }
 async function sendWhatsApp(){
-  const f=await (pdfReady||preparePdf());
+  const f=await ((pdfReady && pdfStamp===JSON.stringify(A)) ? pdfReady : preparePdf());
   try{ if(f && navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], title:"The Bridesmaid Files"}); return; } }catch(err){ if(err && err.name==="AbortError") return; }
   let framed=false; try{ framed=window.top!==window.self; }catch(_){ framed=true; }
   if(f && !framed){ const u=URL.createObjectURL(f), a=document.createElement("a"); a.href=u; a.download=f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); return; }
   downloadPdf();
 }
+
+
+/* ---------- BACKGROUND MUSIC ---------- */
+const music=new Audio("song.mp3"); music.loop=true; music.volume=.14; music.preload="auto";
+let musicOn=true; try{ musicOn=localStorage.getItem("bf-music")!=="off"; }catch(_){}
+const startMusic=()=>{ if(musicOn && music.paused){ const p=music.play(); if(p&&p.catch) p.catch(()=>{}); } };
+const firstTap=()=>{ startMusic(); };
+["pointerdown","touchend","keydown","click"].forEach(ev=>document.addEventListener(ev,firstTap,{capture:true}));
+music.addEventListener("playing",()=>["pointerdown","touchend","keydown","click"].forEach(ev=>document.removeEventListener(ev,firstTap,{capture:true})));
+document.addEventListener("visibilitychange",()=>{ if(document.hidden) music.pause(); else startMusic(); });
+const muIcon=()=>musicOn?`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>`:`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>`;
+document.addEventListener("click",ev=>{ const b=ev.target.closest(".mu"); if(!b) return; musicOn=!musicOn; try{ localStorage.setItem("bf-music",musicOn?"on":"off"); }catch(_){} if(musicOn) startMusic(); else music.pause(); document.querySelectorAll(".mu").forEach(x=>{ x.innerHTML=muIcon(); x.setAttribute("aria-label",musicOn?"Mute music":"Play music"); }); });
+startMusic();
 
 /* ---------- HELPERS ---------- */
 function onText(id,key){
@@ -660,7 +679,7 @@ function render(animate){
   const right = sc.hd !== undefined ? sc.hd : `<span class="ct">${pad(state.step+1)}<span> / ${pad(total)}</span></span>`;
   app.classList.toggle("enter", !!animate);
   app.innerHTML = `
-    <div class="hd"><span>${sc.chap||"The Bridesmaid Files"}</span>${right}</div>
+    <div class="hd"><span>${sc.chap||"The Bridesmaid Files"}</span><span class="hr"><button class="mu" type="button" aria-label="${musicOn?"Mute music":"Play music"}">${muIcon()}</button>${right}</span></div>
     ${first ? `<div style="height:14px"></div>` : `<div class="bar"><i style="width:${(state.step/(total-1))*100}%"></i><b class="mk" style="left:${(state.step/(total-1))*100}%"></b></div>`}
     <div class="screen">
       ${sc.html}
@@ -680,6 +699,7 @@ function render(animate){
 }
 if (state.step >= screens.length) state.step = 0;
 render(true);
+idbGet().then(v=>{ if(!v) return; let ch=false; ["photos","withPhoto","photoLabels"].forEach(k=>{ if((!Array.isArray(A[k])||!A[k].length) && Array.isArray(v[k]) && v[k].length){ A[k]=v[k]; ch=true; } }); if(ch) render(false); });
 </script>
 </body>
 </html>
