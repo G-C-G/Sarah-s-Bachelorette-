@@ -277,9 +277,6 @@ textarea.box { flex:1 1 auto; min-height:56px; resize:none; font-size:16px; padd
 /* ---------- CONFIG: edit these, nothing else needs to change ---------- */
 const CONFIG = {
   bride: "Sarah",                 // TO CONFIRM
-  dateLine: "To be confirmed",
-  timeLine: "5:00 PM",
-  venueLine: "To be confirmed",
   organiser: "Hinda",
   storageKey: "bride-files-v1"
 };
@@ -435,11 +432,6 @@ S(() => ({ theme:"welcome", hd:`<span class="ring">${e(BR[0]||"S")}</span>`, bot
   <div class="hero3">doesn't know.</div>
   <p class="lead" style="margin-top:26px">Skip anything you don't know or would rather not answer. About five minutes. Your answers are confidential and for game purposes only. <strong style="color:var(--ink)">Get to the end and send your answers on WhatsApp, or they won't count.</strong></p>
   <div class="spacer"></div>
-  <div class="meta">
-    <div><span>When</span>${e(CONFIG.dateLine)}</div>
-    <div><span>Time</span>${e(CONFIG.timeLine)}</div>
-    <div><span>Where</span>${e(CONFIG.venueLine)}</div>
-  </div>
   <p class="fine"><strong style="color:var(--ink)">Do not</strong> share this link anywhere ${e(BR)} can see.</p>` }));
 
 textScreen({ key:"name", req:true, xl:true, eyebrow:"Name", title:`Who are we <em>dealing with?</em>`, label:"Your name", note:`Nicknames welcome. You'll be called by it, <strong>loudly</strong>.` });
