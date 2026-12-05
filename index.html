@@ -496,11 +496,11 @@ S(() => ({ theme:"forest", done:true, hd:`<span></span>`, html:`
     <h1 class="hero2 rv" style="margin-top:0;animation-delay:.5s">All <em style="color:var(--champagne)">done!!!!</em></h1>
   <p class="thanks rv" style="animation-delay:.8s">Thank you, ${e(A.name||"")}!!</p>
   <div class="warn rv" style="animation-delay:.9s"><b>One last thing</b>Now send the PDF on WhatsApp to the group or directly to ${e(CONFIG.organiser)} to officially finish! Unsent answers aren't saved or used in the game.</div>
-  <p class="fine rv" style="animation-delay:1s">Changed your mind? Reopen this link on this device to edit.</p>
+  <p class="fine rv" style="animation-delay:1s">Want to change an answer? Tap Back, then come straight here again.</p>
   <div class="spacer"></div>
   <button class="btn solid rv alert" id="wa" style="animation-delay:1.1s;width:100%">Send on WhatsApp</button>
-  <button class="plain rv" id="dl" style="animation-delay:1.3s">Or save it as a PDF</button>`,
-  bind(){ document.getElementById("dl").onclick=downloadPdf; document.getElementById("wa").onclick=sendWhatsApp; preparePdf(); document.getElementById("seal").onclick=celebrate; } }));
+  <div class="nav rv" style="animation-delay:1.3s;padding-top:8px"><button class="btn back" id="b" type="button">Back</button><button class="btn line" id="dl" type="button">Save as PDF</button></div>`,
+  bind(){ document.getElementById("dl").onclick=downloadPdf; document.getElementById("wa").onclick=sendWhatsApp; preparePdf(); document.getElementById("seal").onclick=celebrate; document.getElementById("b").onclick=()=>{ state.step--; save(); render(true); }; } }));
 
 
 /* ---------- CELEBRATION ---------- */
@@ -671,7 +671,7 @@ function render(animate){
       </div>`}
     </div>`;
   if(sc.bind) sc.bind();
-  if(sc.done && animate) celebrate();
+  if(sc.done && animate && !window.__cel){ window.__cel=1; celebrate(); }
   sync();
   const n=document.getElementById("n"), b=document.getElementById("b");
   if(n) n.onclick=()=>{ if(n.disabled) return; state.step++; save(); render(true); };
