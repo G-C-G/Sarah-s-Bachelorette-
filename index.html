@@ -260,6 +260,17 @@ textarea.box { flex:1 1 auto; min-height:56px; resize:none; font-size:16px; padd
 #wa.alert { background:#E5483A; border-color:#E5483A; color:#fff; }
 .hr { display:flex; align-items:center; gap:12px; }
 .mu { width:26px; height:20px; border:0; background:none; color:var(--muted); display:grid; place-items:center; padding:0; cursor:pointer; }
+.slw { margin:0 0 clamp(10px,3vh,34px); }
+.slv { font:italic 500 clamp(24px,4.2vh,32px)/1.1 var(--serif); color:var(--ink); text-align:center; min-height:1.2em; margin-bottom:clamp(14px,3vh,28px); opacity:.55; }
+.slw.on .slv { opacity:1; }
+.slw input[type=range] { -webkit-appearance:none; appearance:none; width:100%; height:44px; background:transparent; margin:0; touch-action:pan-y; }
+.slw input[type=range]::-webkit-slider-runnable-track { height:8px; border-radius:8px; background:linear-gradient(90deg,#E8D8B4,#C9A96A 50%,#1F6B53); border:1px solid var(--ui); }
+.slw input[type=range]::-moz-range-track { height:8px; border-radius:8px; background:linear-gradient(90deg,#E8D8B4,#C9A96A 50%,#1F6B53); border:1px solid var(--ui); }
+.slw input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:34px; height:34px; border-radius:50%; margin-top:-14px; background:var(--bg,#F3EBD7); border:2px solid var(--gold); box-shadow:0 1px 4px rgba(0,0,0,.25); }
+.slw input[type=range]::-moz-range-thumb { width:30px; height:30px; border-radius:50%; background:#F3EBD7; border:2px solid var(--gold); box-shadow:0 1px 4px rgba(0,0,0,.25); }
+.slw.on input[type=range]::-webkit-slider-thumb { background:var(--sel); border-color:var(--sel); }
+.slw.on input[type=range]::-moz-range-thumb { background:var(--sel); border-color:var(--sel); }
+.sle { display:flex; justify-content:space-between; gap:16px; font:600 12px var(--sans); letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-top:6px; }
 #confetti { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:50; }
 </style>
 </head>
@@ -340,6 +351,24 @@ function scaleScreen(o){
     <div class="rows" data-grp="${o.key}" data-mode="single" data-num="1">
       ${o.opts.map((t,j)=>[t,j]).reverse().map(([t,j])=>`<button class="row sc" data-v="${j+1}"><span class="no">0${j+1}</span><span class="tx"><b>${t}</b></span></button>`).join("")}
     </div>`, valid:()=>true, has:()=>!!A[o.key] }));
+}
+const TEASE_ZONES=["Keep it sweet, no teasing","Light, gentle teasing only","Friendly banter is fine","Bring it on, she gives it back"];
+const teaseZone=(v)=>TEASE_ZONES[Math.min(3,Math.floor(v/25))];
+function sliderScreen(o){
+  const c=ctx();
+  S(() => { const v=A[o.key], on=v!==undefined && v!=="";
+    return Object.assign(meta(c), { bottom:true, html:`${head(o,c.st)}
+    <div class="spacer"></div>
+    <div class="slw ${on?"on":""}">
+      <div class="slv" id="slv">${on?teaseZone(v):"Slide to answer"}</div>
+      <input type="range" id="sl" min="0" max="100" step="1" value="${on?v:50}" aria-label="${e(o.eyebrow)}">
+      <div class="sle"><span>${o.left}</span><span>${o.right}</span></div>
+    </div>
+    <div class="spacer"></div>`,
+    bind(){ const sl=document.getElementById("sl"), lab=document.getElementById("slv"), w=document.querySelector(".slw");
+      const upd=()=>{ A[o.key]=+sl.value; save(); w.classList.add("on"); lab.textContent=teaseZone(+sl.value); sync(); };
+      sl.addEventListener("input",upd); sl.addEventListener("change",upd); },
+    valid:()=>true, has:()=>A[o.key]!==undefined && A[o.key]!=="" }); });
 }
 function pickScreen(o){ // tiles; opts [[id,label,sub]]. other:true adds a free-text "something else".
   const c=ctx();
@@ -448,7 +477,7 @@ CHAP="01 · Intelligence report";
 chapter("01",`Chapter one · ${e(BR)}`,`The <em>intelligence report.</em>`,`A few quick questions about who ${e(BR)} is and how she likes to laugh.`);
 THEME="file"; STAMP="";
 pickScreen({ key:"humour", other:true, eyebrow:"Her humour", title:`What kinds of humour is <em>${e(BR)} into?</em>`, note:"Pick as many as fit her.", opts:HUMOUR.map(x=>[x,x,""]) });
-scaleScreen({ key:"tease", eyebrow:"Her humour", title:`How cheeky can we be <em>with ${e(BR)}?</em>`, note:"Pick her limit for playful teasing.", opts:TEASE });
+sliderScreen({ key:"tease", eyebrow:"Her humour", title:`How cheeky can we be <em>with ${e(BR)}?</em>`, note:"Slide to where her line is for playful teasing.", left:"Sweet and gentle", right:"Bring on the banter" });
 pickScreen({ key:"talk", max:2, other:true, eyebrow:"Her interests", title:`What could ${e(BR)} <em>talk about for hours?</em>`, note:"Pick up to two. Trivia and conversation games get built around it.", opts:TALK.map(x=>[x,x,""]) });
 
 // 02 THE GAME PLAN (about Sarah)
@@ -547,7 +576,7 @@ async function buildPdf(){
   text(`The Bridesmaid Files: ${A.name||""}`,20,true,"0.06 0.25 0.2"); gap(2); text(`Answers for ${CONFIG.organiser}`,10,false,"0.4 0.4 0.4"); gap(10);
   const sec=async(title,list,lbl)=>{ if(!list.length) return; gap(4); text(title.toUpperCase(),8.5,true,"0.45 0.36 0.15"); gap(2); for(let i=0;i<list.length;i+=2) await picRow(list.slice(i,i+2),(lbl||[]).slice(i,i+2)); };
   await sec(`Pictures that are ${BR}`,photos(),A.photoLabels||[]); await sec(`Picture of me and ${BR}`,photosOf("withPhoto"));
-  Object.keys(LABELS).forEach(k=>{ const v=A[k]; if(v===undefined||v===""||(Array.isArray(v)&&!v.length)) return; const out=SCALE_TXT[k]?`${v}: ${SCALE_TXT[k][v-1]||""}`:(Array.isArray(v)?v.map(x=>NAMES[x]||x).join(", "):v); gap(8); text(String(LABELS[k]).toUpperCase(),8.5,true,"0.45 0.36 0.15"); text(out,11,false,"0.1 0.1 0.1"); });
+  Object.keys(LABELS).forEach(k=>{ const v=A[k]; if(v===undefined||v===""||(Array.isArray(v)&&!v.length)) return; const out=scaleOut(k,v)||(Array.isArray(v)?v.map(x=>NAMES[x]||x).join(", "):v); gap(8); text(String(LABELS[k]).toUpperCase(),8.5,true,"0.45 0.36 0.15"); text(out,11,false,"0.1 0.1 0.1"); });
   pages.push(cur);
   if(imgs.length!==photos().length+photosOf("withPhoto").length) throw new Error("picture missing");
   // assemble
@@ -602,20 +631,20 @@ function onText(id,key){
 }
 const LABELS = {
   name:"Name",
-  humour:`${BR}: sense of humour`, tease:`${BR}: how cheeky we can be (1 = keep it sweet, 4 = bring it on)`, talk:`${BR}: could talk about for hours`, talk_o:`${BR}: could talk about (other)`,
+  humour:`${BR}: sense of humour`, tease:`${BR}: how cheeky we can be (0 = sweet, 100 = bring it on)`, talk:`${BR}: could talk about for hours`, talk_o:`${BR}: could talk about (other)`,
   sGames:`Games ${BR} would enjoy`, celebrated:`Would make ${BR}'s night special`, celebrated_o:`Would make ${BR}'s night special (other)`, humour_o:`${BR}: sense of humour (other)`,
   love:"Games they'd enjoy", nope:"Games to avoid", spot:"Spotlight comfort (1-5)", song:"Karaoke song", label:"Warning label", never:`${BR} would never guess`,
   cColor:`${BR} as a colour`, cSeason:`${BR} as a season`, banthem:`${BR}: anthem`, bword:`${BR}: inside word`, photoCap:"Her pictures, and why", withCap:"Picture of you and her: the story",
   bred:`${BR}: red lines`, bnote:"Note or wish for her", allergies:"Allergies", diet:"Diet"
 };
 const NAMES = Object.fromEntries(TYPES.map(t=>[t[0],t[1]])); NAMES.none="Nothing, up for anything";
-const SCALE_TXT = { tease:TEASE, spot:SPOT };
+const scaleOut=(k,v)=> k==="tease" ? `${v} / 100: ${teaseZone(v)}` : (k==="spot" ? `${v}: ${SPOT[v-1]||""}` : null);
 function sheetParts(){
   let h=`<h1>The Bridesmaid Files: ${e(A.name||"")}</h1><div class="sub">Confidential. For ${e(CONFIG.organiser)} only.</div>`, t=`THE BRIDESMAID FILES: ${A.name||""}\n`;
   if(photos().length) h+=`<h3>Pictures that are ${e(BR)}</h3><div class="pics">${photos().map((src,i)=>`<figure><img src="${src}" alt=""><figcaption>${e((A.photoLabels||[])[i]||"")}</figcaption></figure>`).join("")}</div>`;
   if(photosOf("withPhoto").length) h+=`<h3>Picture of me and ${e(BR)}</h3><div class="pics">${photosOf("withPhoto").map(src=>`<img src="${src}" alt="">`).join("")}</div>`;
   Object.keys(LABELS).forEach(k=>{ const v=A[k]; if(v===undefined||v===""||(Array.isArray(v)&&!v.length)) return;
-    const out = SCALE_TXT[k] ? `${v}: ${SCALE_TXT[k][v-1]||""}` : (Array.isArray(v) ? v.map(x=>NAMES[x]||x).join(", ") : v); h+=`<h3>${LABELS[k]}</h3><p>${e(out)}</p>`; t+=`\n${LABELS[k]}: ${out}`; });
+    const out = scaleOut(k,v) || (Array.isArray(v) ? v.map(x=>NAMES[x]||x).join(", ") : v); h+=`<h3>${LABELS[k]}</h3><p>${e(out)}</p>`; t+=`\n${LABELS[k]}: ${out}`; });
   const np=photos().length+photosOf("withPhoto").length; if(np) t+=`\n\n(${np} picture${np>1?"s":""} sent separately)`;
   return {h,t};
 }
