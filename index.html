@@ -583,7 +583,7 @@ async function sendWhatsApp(){
 
 
 /* ---------- BACKGROUND MUSIC ---------- */
-const music=new Audio("song.mp3"); music.loop=true; music.volume=.14; music.preload="auto";
+const music=new Audio("song.mp3"); music.loop=true; music.volume=.5; music.preload="auto";
 let musicOn=true; try{ musicOn=localStorage.getItem("bf-music")!=="off"; }catch(_){}
 const startMusic=()=>{ if(musicOn && music.paused){ const p=music.play(); if(p&&p.catch) p.catch(()=>{}); } };
 const firstTap=()=>{ startMusic(); };
