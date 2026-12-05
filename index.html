@@ -255,6 +255,9 @@ textarea.box { flex:1 1 auto; min-height:56px; resize:none; font-size:16px; padd
 .chips2::-webkit-scrollbar { display:none; }
 .chips2 button { flex:none; height:36px; padding:0 16px; border:1px solid var(--ui); background:transparent; color:var(--ink); border-radius:999px; font:500 14px var(--sans); cursor:pointer; white-space:nowrap; }
 .chips2 button.on { background:var(--sel); border-color:var(--sel); color:var(--sel-ink); }
+.warn { border:1px solid #FF6B5E; background:rgba(255,107,94,.12); color:#FFD9D4; border-radius:4px; padding:clamp(8px,1.4vh,12px) 12px; margin:0 0 clamp(6px,1.2vh,12px); font:400 clamp(13px,1.8vh,15px)/1.35 var(--sans); }
+.warn b { display:block; color:#FF8A7F; font:700 clamp(11px,1.5vh,12.5px) var(--sans); letter-spacing:.14em; text-transform:uppercase; margin-bottom:2px; }
+#wa.alert { background:#E5483A; border-color:#E5483A; color:#fff; }
 #confetti { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:50; }
 </style>
 </head>
@@ -424,7 +427,7 @@ S(() => ({ theme:"welcome", hd:`<span class="ring">${e(BR[0]||"S")}</span>`, bot
   <h1 class="hero">Shh.</h1>
   <div class="hero2">${e(BR)}</div>
   <div class="hero3">doesn't know.</div>
-  <p class="lead" style="margin-top:26px">Skip anything you don't know or would rather not answer. About five minutes. Your answers are confidential and for game purposes only. <strong style="color:var(--ink)">Make sure to get to the end and download the PDF to complete.</strong></p>
+  <p class="lead" style="margin-top:26px">Skip anything you don't know or would rather not answer. About five minutes. Your answers are confidential and for game purposes only. <strong style="color:var(--ink)">Get to the end and send your answers on WhatsApp, or they won't count.</strong></p>
   <div class="spacer"></div>
   <div class="meta">
     <div><span>When</span>${e(CONFIG.dateLine)}</div>
@@ -490,15 +493,16 @@ S(() => Object.assign(meta(c), { html:`${head({eyebrow:"Allergies",title:`Anythi
 // done
 S(() => ({ theme:"forest", done:true, hd:`<span></span>`, html:`
   <div class="seal rv" id="seal" style="animation-delay:.1s;cursor:pointer"><span>${e(BR[0]||"S")}</span></div>
-  <div class="eyebrow rv" style="animation-delay:.35s">Done</div>
-  <h1 class="hero2 rv" style="margin-top:0;animation-delay:.5s">You're officially <em style="color:var(--champagne)">in.</em></h1>
+  <div class="eyebrow rv" style="animation-delay:.35s">Almost done</div>
+  <h1 class="hero2 rv" style="margin-top:0;animation-delay:.5s">One last <em style="color:var(--champagne)">step.</em></h1>
   <p class="thanks rv" style="animation-delay:.8s">Thank you, ${e(A.name||"")}.</p>
+  <div class="warn rv" style="animation-delay:.9s"><b>Not done until you send it.</b> If you don't send your answers on WhatsApp, they won't be saved or used in the game.</div>
   <ol class="steps rv" style="animation-delay:.95s">
-    <li><b>Send it on WhatsApp</b><span>Your answers and pictures go as one PDF. Pick ${e(CONFIG.organiser)} or the bridesmaids' group. Never a chat ${e(BR)} is in.</span></li>
+    <li><b>Send it on WhatsApp</b><span>Answers and pictures go as one PDF. Pick ${e(CONFIG.organiser)} or the bridesmaids' group. Never a chat ${e(BR)} is in.</span></li>
     <li><b>Changed your mind?</b><span>Reopen this link on this device to edit.</span></li>
   </ol>
   <div class="spacer"></div>
-  <button class="btn solid rv" id="wa" style="animation-delay:1.1s;width:100%">Send on WhatsApp</button>
+  <button class="btn solid rv alert" id="wa" style="animation-delay:1.1s;width:100%">Send on WhatsApp</button>
   <button class="plain rv" id="dl" style="animation-delay:1.3s">Or save it as a PDF</button>`,
   bind(){ document.getElementById("dl").onclick=downloadPdf; document.getElementById("wa").onclick=sendWhatsApp; preparePdf(); document.getElementById("seal").onclick=celebrate; } }));
 
