@@ -300,8 +300,6 @@ const HUMOUR = ["Clever, witty humour","Sarcasm and playful teasing","Silly and 
 const TALK = ["Fashion and beauty","Health and medicine","Music","Relationships","Travel","Food","Celebrity culture","Films and TV","Business and money","Sport"];
 const CELEB = ["Pretty details and decor","Lots of laughing","Messages from her people","Big surprises","Music and dancing","Glam and luxury","Her favourite people there","Something nobody has done before","Quiet, cosy moments"];
 const SPOT = ["Please no","Rather not","I'll do it if called","I'm happy to do it","Put me on first"];
-const COLOUR_OPTS = [["Emerald","#0f5a40"],["Champagne","#e6cf9f"],["Blush","#f0c6c0"],["Sunshine yellow","#f4c430"],["Royal blue","#27479b"],["Red","#c0262d"],["Lilac","#b9a3d9"],["Black","#1b1b1b"]];
-const SEASONS = ["Spring","Summer","Autumn","Winter","Harmattan","Rainy season"];
 const LABELS_CHIPS = ["Handle with snacks","May disappear without warning","Will probably overthink this","Needs music to function","Can and will take 100 pictures","Not responsible for spontaneous decisions","May cause uncontrollable laughter","Comes with unsolicited advice"];
 
 /* ---------- STATE ---------- */
@@ -467,13 +465,6 @@ textScreen({ key:"never", area:true, eyebrow:"Your file", title:`One thing <em>$
 
 // 04 THE SARAH ARCHIVES (about Sarah, from everyone)
 THEME="file"; STAMP=""; CHAP=`04 · The ${BR} Archives`;
-const ET = `If ${BR} was a...`;
-(() => { const c=ctx(); S(() => Object.assign(meta(c), { html:`${head({eyebrow:ET,title:`If ${e(BR)} was a <em>season</em> and a <em>colour.</em>`,note:"Tap one of each. The one that is her."},c.st)}
-  <label class="l" style="margin-top:6px">Season</label>
-  <div class="tiles" data-grp="cSeason" data-mode="single">${SEASONS.map(x=>`<button class="tile" style="min-height:56px;align-items:center" data-v="${x}">${x}</button>`).join("")}</div>
-  <label class="l">Colour</label>
-  <div class="sws" data-grp="cColor" data-mode="single">${COLOUR_OPTS.map(([l,hex])=>`<button class="sw" data-v="${e(l)}"><i style="background:${hex}"></i>${l}</button>`).join("")}</div>`,
-  valid:()=>true, has:()=>!!A.cSeason || !!A.cColor })); })();
 textScreen({ key:"banthem", eyebrow:BR, title:`Her <em>anthem.</em> The song she'd sing without being asked.`, label:"Song and artist", optional:true });
 textScreen({ key:"bword", area:true, eyebrow:BR, title:`A word or phrase only <em>her people</em> understand.`, label:"The word, and where it came from", note:"Could become a game.", optional:true });
 photoScreen({ key:"photos", max:3, labelKey:"photoLabels", eyebrow:`Show us ${e(BR)}`, title:`Send pictures that are <em>so her.</em>`, note:`Up to three photos that remind you of her: an animal, a place, a mood, a meme. We'll show ${e(BR)} all of them together, without saying who sent what.` });
@@ -603,7 +594,7 @@ const LABELS = {
   humour:`${BR}: sense of humour`, talk:`${BR}: could talk about for hours`, talk_o:`${BR}: could talk about (other)`,
   sGames:`Games ${BR} would enjoy`, celebrated:`Would make ${BR}'s night special`, celebrated_o:`Would make ${BR}'s night special (other)`, humour_o:`${BR}: sense of humour (other)`,
   love:"Games they'd enjoy", nope:"Games to avoid", spot:"Spotlight comfort (1-5)", song:"Karaoke song", label:"Warning label", never:`${BR} would never guess`,
-  cColor:`${BR} as a colour`, cSeason:`${BR} as a season`, banthem:`${BR}: anthem`, bword:`${BR}: inside word`, photoCap:"Her pictures, and why", withCap:"Picture of you and her: the story",
+  banthem:`${BR}: anthem`, bword:`${BR}: inside word`, photoCap:"Her pictures, and why", withCap:"Picture of you and her: the story",
   bred:`${BR}: red lines`, bnote:"Note or wish for her", allergies:"Allergies", diet:"Diet"
 };
 const NAMES = Object.fromEntries(TYPES.map(t=>[t[0],t[1]])); NAMES.none="Nothing, up for anything";
