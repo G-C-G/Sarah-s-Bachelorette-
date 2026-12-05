@@ -308,7 +308,7 @@ const TYPES = [
   ["fortune","Fortunes","Tarot, horoscopes, her year ahead"]
 ];
 const HUMOUR = ["Clever, witty humour","Sarcasm and playful teasing","Silly and ridiculous humour","Dry humour and deadpan jokes","Dramatic storytelling","Dark humour","Random, unexpected humour","A mixture of everything"];
-const TEASE = ["Keep it sweet, no teasing","Light, gentle teasing only","Friendly banter is fine","Bring it on, she gives it back"];
+const TEASE = ["Keep it sweet, no teasing","Light, gentle teasing only","Joking and teasing is fine","Bring it on, she gives it back"];
 const TALK = ["Fashion and beauty","Health and medicine","Music","Relationships","Travel","Food","Celebrity culture","Films and TV","Business and money","Sport"];
 const CELEB = ["Pretty details and decor","Lots of laughing","Messages from her people","Big surprises","Music and dancing","Glam and luxury","Her favourite people there","Something nobody has done before","Quiet, cosy moments"];
 const SPOT = ["Please no","Rather not","I'll do it if called","I'm happy to do it","Put me on first"];
@@ -352,7 +352,7 @@ function scaleScreen(o){
       ${o.opts.map((t,j)=>[t,j]).reverse().map(([t,j])=>`<button class="row sc" data-v="${j+1}"><span class="no">0${j+1}</span><span class="tx"><b>${t}</b></span></button>`).join("")}
     </div>`, valid:()=>true, has:()=>!!A[o.key] }));
 }
-const TEASE_ZONES=["Keep it sweet, no teasing","Light, gentle teasing only","Friendly banter is fine","Bring it on, she gives it back"];
+const TEASE_ZONES=["Keep it sweet, no teasing","Light, gentle teasing only","Joking and teasing is fine","Bring it on, she gives it back"];
 const teaseZone=(v)=>TEASE_ZONES[Math.min(3,Math.floor(v/25))];
 function sliderScreen(o){
   const c=ctx();
@@ -477,7 +477,7 @@ CHAP="01 · Intelligence report";
 chapter("01",`Chapter one · ${e(BR)}`,`The <em>intelligence report.</em>`,`A few quick questions about who ${e(BR)} is and how she likes to laugh.`);
 THEME="file"; STAMP="";
 pickScreen({ key:"humour", other:true, eyebrow:"Her humour", title:`What kinds of humour is <em>${e(BR)} into?</em>`, note:"Pick as many as fit her.", opts:HUMOUR.map(x=>[x,x,""]) });
-sliderScreen({ key:"tease", eyebrow:"Her humour", title:`How cheeky can we be <em>with ${e(BR)}?</em>`, note:"Slide to where her line is for playful teasing.", left:"Sweet and gentle", right:"Bring on the banter" });
+sliderScreen({ key:"tease", eyebrow:"Her humour", title:`How cheeky can we be <em>with ${e(BR)}?</em>`, note:"Slide to where her line is for playful teasing.", left:"Sweet and gentle", right:"Tease her freely" });
 pickScreen({ key:"talk", max:2, other:true, eyebrow:"Her interests", title:`What could ${e(BR)} <em>talk about for hours?</em>`, note:"Pick up to two. Trivia and conversation games get built around it.", opts:TALK.map(x=>[x,x,""]) });
 
 // 02 THE GAME PLAN (about Sarah)
