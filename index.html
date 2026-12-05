@@ -413,7 +413,7 @@ textScreen({ key:"name", req:true, xl:true, eyebrow:"Name", title:`Who are we <e
 // 01 THE INTELLIGENCE REPORT (about Sarah)
 CHAP="01 · Intelligence report";
 chapter("01",`Chapter one · ${e(BR)}`,`The <em>intelligence report.</em>`,`A few quick questions about who ${e(BR)} is and how she likes to laugh.`);
-THEME="file"; STAMP="Confidential";
+THEME="file"; STAMP="";
 pickScreen({ key:"humour", other:true, eyebrow:"Her humour", title:`What kinds of humour is <em>${e(BR)} into?</em>`, note:"Pick as many as fit her.", opts:HUMOUR.map(x=>[x,x,""]) });
 scaleScreen({ key:"tease", eyebrow:"Her humour", title:`How does she feel about being <em>playfully teased?</em>`, note:"This sets how cheeky the games can be.", opts:TEASE });
 pickScreen({ key:"talk", max:2, other:true, eyebrow:"Her interests", title:`What could ${e(BR)} <em>talk about for hours?</em>`, note:"Pick up to two. Trivia and conversation games get built around it.", opts:TALK.map(x=>[x,x,""]) });
@@ -435,7 +435,7 @@ chipScreen({ key:"label", eyebrow:"Your file", title:`Your personal <em>warning 
 textScreen({ key:"never", area:true, eyebrow:"Your file", title:`One thing <em>${e(BR)} would never guess</em> about you.`, label:"Your answer", note:"The main clue. Make it good." });
 
 // 04 THE SARAH ARCHIVES (about Sarah, from everyone)
-THEME="file"; STAMP="Confidential"; CHAP=`04 · The ${BR} Archives`;
+THEME="file"; STAMP=""; CHAP=`04 · The ${BR} Archives`;
 const ET = `If ${BR} was a...`;
 (() => { const c=ctx(); S(() => Object.assign(meta(c), { html:`${head({eyebrow:ET,title:`If ${e(BR)} was a <em>season</em> and a <em>colour.</em>`,note:"Tap one of each. The one that is her."},c.st)}
   <label class="l" style="margin-top:6px">Season</label>
@@ -474,8 +474,7 @@ S(() => ({ theme:"forest", done:true, hd:`<span></span>`, html:`
     <li><b>Changed your mind?</b><span>Reopen this link on this device to edit.</span></li>
   </ol>
   <div class="spacer"></div>
-  <button class="btn solid rv" id="dl" style="animation-delay:1.1s;width:100%">Download my answers (PDF)</button>
-  <p class="fine rv" style="animation-delay:1.3s;text-align:center">Sealed. Confidential. For game purposes only.</p>`,
+  <button class="btn solid rv" id="dl" style="animation-delay:1.1s;width:100%">Download my answers (PDF)</button>`,
   bind(){ document.getElementById("dl").onclick=downloadPdf; document.getElementById("seal").onclick=celebrate; } }));
 
 
