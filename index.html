@@ -278,6 +278,7 @@ textarea.box { flex:1 1 auto; min-height:56px; resize:none; font-size:16px; padd
 .wl-t p b { color:var(--ink); font-weight:600; }
 .wl-w { max-width:34ch; text-align:center; margin:clamp(2px,.8vh,8px) 0 0 !important; padding:7px 12px !important; font-size:clamp(11.5px,1.55vh,13px) !important; line-height:1.35 !important; background:rgba(255,107,94,.06) !important; border-color:rgba(255,107,94,.55) !important; }
 .wl-w b { font-size:10px !important; margin-bottom:1px !important; }
+.box.dbl { min-height:clamp(70px,15vh,150px) !important; height:clamp(70px,15vh,150px); }
 #confetti { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:50; }
 </style>
 </head>
@@ -484,7 +485,12 @@ photoScreen({ key:"withPhoto", max:1, capKey:"withCap", capLabel:"What's the sto
 // 05 THE CONFIDENTIAL FILES (organiser only)
 THEME="forest"; STAMP="Organiser only"; CHAP="05 · Confidential";
 chapter("05",`Chapter five · Private`,`The <em>confidential files.</em>`,"For the organiser's eyes only. Red lines, wishes, and the last practical bits.");
-textScreen({ key:"bred", area:true, eyebrow:"Before we plan the fun", title:`Anything we should <em>consider or rather avoid?</em>`, label:"Green flags and red lines", note:"Any green flags and red lines not to cross when designing the games.", optional:true });
+(() => { const c=ctx(); S(() => Object.assign(meta(c), { html:`${head({eyebrow:"Before we plan the fun",title:`Anything we should <em>consider or rather avoid?</em>`,note:"Any green flags to consider or red lines not to cross."},c.st)}
+  <label class="l" for="fg" style="margin-top:4px">Green flags</label>
+  <textarea class="box dbl" id="fg" placeholder="Things she'd love">${e(A.bgreen)}</textarea>
+  <label class="l" for="fr">Red lines</label>
+  <textarea class="box dbl" id="fr" placeholder="Things to avoid">${e(A.bred)}</textarea>`,
+  bind(){ onText("fg","bgreen"); onText("fr","bred"); }, valid:()=>true, has:()=>!!(A.bgreen||"").trim() || !!(A.bred||"").trim() })); })();
 textScreen({ key:"bnote", area:true, eyebrow:"Advice and wishes", title:`One thing you want to <em>tell her,</em> or wish for her.`, label:"Your note", note:"Read out anonymously. She guesses who wrote it.", optional:true });
 (() => { const c=ctx();
 S(() => Object.assign(meta(c), { html:`${head({eyebrow:"Allergies",title:`Any allergies or <em>dietary requirements?</em>`,note:"About you. Skip it if there is nothing we should know."},c.st)}
@@ -607,7 +613,7 @@ const LABELS = {
   sGames:`Games ${BR} would enjoy`, celebrated:`Would make ${BR}'s night special`, celebrated_o:`Would make ${BR}'s night special (other)`, humour_o:`${BR}: sense of humour (other)`,
   love:"Games they'd enjoy", love_o:"Their own game idea", sGames_o:`Game idea for ${BR}`, nope:"Games to avoid", song:"Karaoke song", label:"Warning label", never:`${BR} would never guess`,
   banthem:`${BR}: anthem`, bword:`${BR}: inside word`, photoCap:"Her pictures, and why", withCap:"Picture of you and her: the story",
-  bred:"Green flags and red lines (for the games)", bnote:"Note or wish for her", allergies:"Allergies", diet:"Diet"
+  bgreen:"Green flags to consider", bred:"Red lines not to cross", bnote:"Note or wish for her", allergies:"Allergies", diet:"Diet"
 };
 const NAMES = Object.fromEntries(TYPES.map(t=>[t[0],t[1]])); NAMES.none="Nothing, up for anything";
 const scaleOut=()=>null;
