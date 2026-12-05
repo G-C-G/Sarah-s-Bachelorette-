@@ -588,9 +588,10 @@ const music=new Audio("song.mp3"); music.loop=true; music.volume=.5; music.prelo
 let musicOn=true; try{ musicOn=localStorage.getItem("bf-music")!=="off"; }catch(_){}
 const startMusic=()=>{ if(musicOn && music.paused){ const p=music.play(); if(p&&p.catch) p.catch(()=>{}); } };
 const firstTap=()=>{ startMusic(); };
-["pointerdown","touchend","keydown","click"].forEach(ev=>document.addEventListener(ev,firstTap,{capture:true}));
+["pointerdown","touchstart","touchend","keydown","click"].forEach(ev=>document.addEventListener(ev,firstTap,{capture:true,passive:true}));
+music.addEventListener("canplaythrough",startMusic); window.addEventListener("load",startMusic); window.addEventListener("pageshow",startMusic);
 music.addEventListener("ended",()=>{ music.currentTime=0; startMusic(); });
-music.addEventListener("playing",()=>["pointerdown","touchend","keydown","click"].forEach(ev=>document.removeEventListener(ev,firstTap,{capture:true})));
+music.addEventListener("playing",()=>["pointerdown","touchstart","touchend","keydown","click"].forEach(ev=>document.removeEventListener(ev,firstTap,{capture:true})));
 document.addEventListener("visibilitychange",()=>{ if(document.hidden) music.pause(); else startMusic(); });
 const muIcon=()=>musicOn?`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>`:`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>`;
 document.addEventListener("click",ev=>{ const b=ev.target.closest(".mu"); if(!b) return; musicOn=!musicOn; try{ localStorage.setItem("bf-music",musicOn?"on":"off"); }catch(_){} if(musicOn) startMusic(); else music.pause(); document.querySelectorAll(".mu").forEach(x=>{ x.innerHTML=muIcon(); x.setAttribute("aria-label",musicOn?"Mute music":"Play music"); }); });
