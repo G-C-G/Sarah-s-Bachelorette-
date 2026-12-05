@@ -313,7 +313,7 @@ const TYPES = [
 ];
 const HUMOUR = ["Clever, witty humour","Sarcasm and playful teasing","Silly and ridiculous humour","Dry humour and deadpan jokes","Dramatic storytelling","Dark humour","Random, unexpected humour","A mixture of everything"];
 const TALK = ["Fashion and beauty","Health and medicine","Music","Relationships","Travel","Food","Celebrity culture","Films and TV","Business and money","Sport"];
-const CELEB = ["Pretty details and decor","Lots of laughing","Messages from her people","Big surprises","Music and dancing","Glam and luxury","Her favourite people there","Something nobody has done before","Quiet, cosy moments"];
+const CELEB = ["Pretty details and decor","Lots of laughing","Messages from her people","Big surprises","Music and dancing","Glam and luxury","Her favourite people there","Something completely unexpected","Quiet, cosy moments"];
 const LABELS_CHIPS = ["Handle with snacks","May disappear without warning","Will probably overthink this","Needs music to function","Can and will take 100 pictures","Not responsible for spontaneous decisions","May cause uncontrollable laughter","Comes with unsolicited advice"];
 
 /* ---------- STATE ---------- */
@@ -445,7 +445,7 @@ S(() => ({ theme:"welcome", hd:`<span class="ring">${e(BR[0]||"S")}</span>`, bot
     <div class="wl-rule"></div>
     <div class="wl-t">
       <p><b>About 5 mins to fill.</b></p>
-      <p>Skip anything you're unsure about. Just remember to download your answers and send them on WhatsApp.</p>
+      <p>Skip anything you're unsure about. Just remember to download your answers and send them to ${e(CONFIG.organiser)} on WhatsApp.</p>
     </div>
   </div>
   <p class="fine">If you're ${e(BR)}, close this tab. You saw nothing.</p>` }));
@@ -456,7 +456,7 @@ textScreen({ key:"name", req:true, xl:true, eyebrow:"Name", title:`Who are we <e
 CHAP="01 · Intelligence report";
 chapter("01",`Chapter one · ${e(BR)}`,`The <em>intelligence report.</em>`,`A few quick questions about who ${e(BR)} is and how she likes to laugh.`);
 THEME="file"; STAMP="";
-pickScreen({ key:"humour", other:true, eyebrow:"Her humour", title:`What kinds of humour is <em>${e(BR)} into?</em>`, note:"Pick as many as fit her.", opts:HUMOUR.map(x=>[x,x,""]) });
+pickScreen({ key:"humour", other:true, eyebrow:"Her humour", title:`What kind of humour is <em>${e(BR)} into?</em>`, note:"Pick as many as fit her.", opts:HUMOUR.map(x=>[x,x,""]) });
 pickScreen({ key:"talk", max:2, other:true, eyebrow:"Her interests", title:`What could ${e(BR)} <em>talk about for hours?</em>`, note:"Pick up to two. Trivia and conversation games get built around it.", opts:TALK.map(x=>[x,x,""]) });
 
 // 02 THE GAME PLAN (about Sarah)
@@ -484,10 +484,10 @@ photoScreen({ key:"withPhoto", max:1, capKey:"withCap", capLabel:"What's the sto
 // 05 THE CONFIDENTIAL FILES (organiser only)
 THEME="forest"; STAMP="Organiser only"; CHAP="05 · Confidential";
 chapter("05",`Chapter five · Private`,`The <em>confidential files.</em>`,"For the organiser's eyes only. Red lines, wishes, and the last practical bits.");
-textScreen({ key:"bred", area:true, eyebrow:"Before we plan the fun", title:`Anything we should <em>know first?</em>`, label:"Anything she'd dislike or rather we skip", note:"You know her. Games, jokes, topics, being put on the spot, surprises, anything personal. Nothing is too small. Only the organiser sees this.", optional:true });
+textScreen({ key:"bred", area:true, eyebrow:"Before we plan the fun", title:`Anything we should <em>know first?</em>`, label:"Anything she'd rather we avoid", note:"You know her. Games, jokes, topics, being put on the spot, surprises, anything personal. Nothing is too small. Only the organiser sees this.", optional:true });
 textScreen({ key:"bnote", area:true, eyebrow:"Advice and wishes", title:`One thing you want to <em>tell her,</em> or wish for her.`, label:"Your note", note:"Read out anonymously. She guesses who wrote it.", optional:true });
 (() => { const c=ctx();
-S(() => Object.assign(meta(c), { html:`${head({eyebrow:"Allergies",title:`Anything you <em>can't eat?</em>`,note:"Skip it if there is nothing we should know."},c.st)}
+S(() => Object.assign(meta(c), { html:`${head({eyebrow:"Allergies",title:`Any allergies or <em>dietary requirements?</em>`,note:"About you. Skip it if there is nothing we should know."},c.st)}
   <label class="l" for="f">Allergies, or anything else</label>
   <textarea class="box" id="f" style="min-height:140px">${e(A.allergies)}</textarea>
   <div class="tiles" style="margin-top:12px" data-grp="diet" data-mode="single" data-toggle="1">
@@ -500,10 +500,10 @@ S(() => ({ theme:"forest", done:true, hd:`<span></span>`, html:`
   <div class="seal rv" id="seal" style="animation-delay:.1s;cursor:pointer"><span>${e(BR[0]||"S")}</span></div>
     <h1 class="hero2 rv" style="margin-top:0;animation-delay:.5s">All <em style="color:var(--champagne)">done!!!!</em></h1>
   <p class="thanks rv" style="animation-delay:.8s">Thank you, ${e(A.name||"")}!!</p>
-  <div class="warn rv" style="animation-delay:.9s"><b>One last thing</b>Now send the PDF on WhatsApp to the group or directly to ${e(CONFIG.organiser)} to officially finish! Unsent answers aren't saved or used in the game.</div>
+  <div class="warn rv" style="animation-delay:.9s"><b>One last thing</b>Now send the PDF to ${e(CONFIG.organiser)} on WhatsApp to officially finish! Send it to ${e(CONFIG.organiser)} directly, not to a group. Unsent answers aren't saved or used in the game.</div>
   <p class="fine rv" style="animation-delay:1s">Want to change an answer? Tap Back, then come straight here again.</p>
   <div class="spacer"></div>
-  <button class="btn solid rv alert" id="wa" style="animation-delay:1.1s;width:100%">Send on WhatsApp</button>
+  <button class="btn solid rv" id="wa" style="animation-delay:1.1s;width:100%">Send on WhatsApp</button>
   <div class="nav rv" style="animation-delay:1.3s;padding-top:8px"><button class="btn back" id="b" type="button">Back</button><button class="btn line" id="dl" type="button">Save as PDF</button></div>`,
   bind(){ document.getElementById("dl").onclick=downloadPdf; document.getElementById("wa").onclick=sendWhatsApp; preparePdf(); document.getElementById("seal").onclick=celebrate; document.getElementById("b").onclick=()=>{ state.step--; save(); render(true); }; } }));
 
