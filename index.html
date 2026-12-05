@@ -529,7 +529,7 @@ S(() => ({ theme:"forest", done:true, hd:`<span></span>`, html:`
   <div class="spacer"></div>
   <button class="btn solid rv" id="wa" style="animation-delay:1.1s;width:100%">Send on WhatsApp</button>
   <div class="nav rv" style="animation-delay:1.3s;padding-top:8px"><button class="btn back" id="b" type="button">Back</button><button class="btn line" id="dl" type="button">Save as PDF</button></div>`,
-  bind(){ document.getElementById("dl").onclick=downloadPdf; document.getElementById("wa").onclick=sendWhatsApp; preparePdf(); document.getElementById("seal").onclick=celebrate; document.getElementById("b").onclick=()=>{ state.step--; save(); render(true); }; } }));
+  bind(){ document.getElementById("dl").onclick=savePdf; document.getElementById("wa").onclick=sendWhatsApp; preparePdf(); document.getElementById("seal").onclick=celebrate; document.getElementById("b").onclick=()=>{ state.step--; save(); render(true); }; } }));
 
 
 /* ---------- CELEBRATION ---------- */
@@ -597,6 +597,12 @@ async function buildPdf(){
 }
 let pdfReady=null, pdfStamp="";
 function preparePdf(){ pdfStamp=JSON.stringify(A); pdfReady=buildPdf().then(b=>new File([b],`Bridesmaid-Files-${(A.name||"answers").replace(/[^\w-]+/g,"-")}.pdf`,{type:"application/pdf"})).catch(()=>null); return pdfReady; }
+async function savePdf(){
+  const f=await ((pdfReady && pdfStamp===JSON.stringify(A)) ? pdfReady : preparePdf());
+  let framed=false; try{ framed=window.top!==window.self; }catch(_){ framed=true; }
+  if(f && !framed){ const u=URL.createObjectURL(f), a=document.createElement("a"); a.href=u; a.download=f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),30000); return; }
+  downloadPdf();
+}
 async function sendWhatsApp(){
   const f=await ((pdfReady && pdfStamp===JSON.stringify(A)) ? pdfReady : preparePdf());
   try{ if(f && navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], title:"The Bridesmaid Files"}); return; } }catch(err){ if(err && err.name==="AbortError") return; }
@@ -648,7 +654,7 @@ function downloadPdf(){
   const {h,t}=sheetParts();
   document.getElementById("print").innerHTML=h;
   let framed=false; try { framed = window.top!==window.self; } catch(err){ framed=true; }
-  if(!framed){ window.print(); return; }
+  if(!framed){ Promise.all([...document.querySelectorAll('#print img')].map(i=>i.decode?i.decode().catch(()=>{}):0)).then(()=>setTimeout(()=>window.print(),150)); return; }
   // sandboxed viewer: printing is blocked, so show the sheet on screen with a copy option
   const o=document.getElementById("sheet"); o.hidden=false;
   o.innerHTML=`<div class="sheetbox"><div class="sheethd"><b>Your answers sheet</b><button class="btn line" id="sclose" type="button" style="width:auto;height:40px;padding:0 16px">Close</button></div>
