@@ -679,7 +679,7 @@ function render(animate){
   cur = screens[state.step]();
   const sc=cur, total=screens.length, first=state.step===0;
   document.body.className = "t-" + (sc.theme || (sc.file?"file":"ivory"));
-  const right = sc.hd !== undefined ? sc.hd : `<span class="ct">${pad(state.step+1)}<span> / ${pad(total)}</span></span>`;
+  const right = sc.hd !== undefined ? sc.hd : "";
   app.classList.toggle("enter", !!animate);
   app.innerHTML = `
     <div class="hd"><span>${sc.chap||"The Bridesmaid Files"}</span><span class="hr"><button class="mu" type="button" aria-label="${musicOn?"Mute music":"Play music"}">${muIcon()}</button>${right}</span></div>
