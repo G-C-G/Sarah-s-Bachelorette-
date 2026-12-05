@@ -246,6 +246,15 @@ textarea.box { flex:1 1 auto; min-height:56px; resize:none; font-size:16px; padd
 .steps b { display:block; font:600 clamp(11px,1.5vh,12.5px) var(--sans); letter-spacing:.14em; text-transform:uppercase; color:var(--ink); margin-bottom:2px; }
 .steps span { font:400 clamp(13px,1.85vh,15.5px)/1.35 var(--sans); color:var(--text); }
 .plain { background:none; border:0; color:var(--muted); font:500 14px var(--sans); text-decoration:underline; text-underline-offset:3px; padding:clamp(6px,1.2vh,12px) 0 0; text-align:center; width:100%; cursor:pointer; }
+.sheetbody figure, #print figure { margin:0; } .sheetbody figcaption, #print figcaption { font:600 11px sans-serif; margin-top:3px; }
+.pvt.sel { outline:2px solid var(--gold); outline-offset:1px; }
+.pvt .lb { position:absolute; left:0; right:0; bottom:0; padding:3px 6px; background:rgba(8,43,34,.82); color:#E8D8B4; font:600 11px/1.2 var(--sans); letter-spacing:.04em; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pvt .lb:empty { display:none; }
+.sw-hint { float:right; text-transform:none; letter-spacing:0; font-weight:400; opacity:.7; }
+.chips2 { display:flex; gap:8px; overflow-x:auto; padding:2px 0 8px; margin-bottom:2px; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+.chips2::-webkit-scrollbar { display:none; }
+.chips2 button { flex:none; height:36px; padding:0 16px; border:1px solid var(--ui); background:transparent; color:var(--ink); border-radius:999px; font:500 14px var(--sans); cursor:pointer; white-space:nowrap; }
+.chips2 button.on { background:var(--sel); border-color:var(--sel); color:var(--sel-ink); }
 #confetti { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:50; }
 </style>
 </head>
@@ -362,25 +371,40 @@ function shrink(file){
       im.src=r.result; };
     r.readAsDataURL(file); });
 }
-function photoScreen(o){ // o: key, max, capKey, capLabel, eyebrow, title, note
+const PIC_TAGS=["Animal","Place","Mood","Food","Drink","Colour","Song","Movie","Meme","Outfit","Hobby","Flower","Season","Weather","Celebrity","Character","Object","Quote","Energy","Vibe"];
+let selPic=0;
+function photoScreen(o){ // o: key, max, eyebrow, title, note; either capKey+capLabel (text) or labelKey (per-picture tag)
   const c=ctx();
-  S(() => Object.assign(meta(c), { html:`${head(o,c.st)}
+  S(() => { const ph=photosOf(o.key), lbs=Array.isArray(A[o.labelKey])?A[o.labelKey]:[]; if(selPic>=ph.length) selPic=Math.max(0,ph.length-1);
+    const cur=lbs[selPic]||"";
+    return Object.assign(meta(c), { html:`${head(o,c.st)}
     <div class="pvs ${o.max===1?"one":""}">
-      ${photosOf(o.key).map((src,i)=>`<div class="pvt"><img src="${src}" alt=""><button class="x" type="button" data-rm="${i}" aria-label="Remove picture">×</button></div>`).join("")}
-      ${photosOf(o.key).length<o.max?`<button class="pvt add" id="pick" type="button">+ Add a picture</button>`:""}
+      ${ph.map((src,i)=>`<div class="pvt ${o.labelKey&&i===selPic?"sel":""}" data-i="${i}"><img src="${src}" alt="">${o.labelKey?`<span class="lb">${e(lbs[i]||"")}</span>`:""}<button class="x" type="button" data-rm="${i}" aria-label="Remove picture">×</button></div>`).join("")}
+      ${ph.length<o.max?`<button class="pvt add" id="pick" type="button">+ Add a picture</button>`:""}
     </div>
     <input type="file" id="pic" accept="image/*" ${o.max>1?"multiple":""} hidden>
-    <label class="l" for="f">${o.capLabel}</label>
-    <textarea class="box" id="f" style="min-height:120px">${e(A[o.capKey])}</textarea>`,
+    ${o.labelKey ? (ph.length ? `
+    <label class="l">What is picture ${selPic+1}? <span class="sw-hint">Swipe for more</span></label>
+    <div class="chips2" id="tags">${PIC_TAGS.map(t=>`<button type="button" class="${cur===t?"on":""}" data-t="${t}">${t}</button>`).join("")}</div>
+    <input class="line sm" type="text" id="ptag" maxlength="24" placeholder="Not there? Type one or two words" value="${PIC_TAGS.includes(cur)?"":e(cur)}" autocomplete="off">` : "")
+    : `<label class="l" for="f">${o.capLabel}</label>
+    <textarea class="box" id="f" style="min-height:120px">${e(A[o.capKey])}</textarea>`}`,
     bind(){
-      onText("f",o.capKey);
+      if(o.capKey) onText("f",o.capKey);
+      const setLabel=(v)=>{ const l=(Array.isArray(A[o.labelKey])?A[o.labelKey]:[]).slice(); while(l.length<photosOf(o.key).length) l.push(""); l[selPic]=v; A[o.labelKey]=l; save(); };
+      if(o.labelKey){
+        document.querySelectorAll(".pvt[data-i]").forEach(t=>t.onclick=()=>{ selPic=+t.dataset.i; render(); });
+        document.querySelectorAll("#tags [data-t]").forEach(bt=>bt.onclick=()=>{ setLabel(bt.dataset.t); const n=photosOf(o.key); if(selPic<n.length-1 && !(A[o.labelKey][selPic+1]||"")) selPic++; render(); });
+        const pt=document.getElementById("ptag"); if(pt) pt.oninput=()=>{ setLabel(pt.value.trim()); document.querySelectorAll("#tags .on").forEach(x=>x.classList.remove("on")); const lb=document.querySelector(`.pvt[data-i="${selPic}"] .lb`); if(lb) lb.textContent=pt.value.trim(); };
+      }
       const pick=document.getElementById("pick"); if(pick) pick.onclick=()=>document.getElementById("pic").click();
-      document.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{ const a=photosOf(o.key).slice(); a.splice(+b.dataset.rm,1); A[o.key]=a; save(); render(); });
+      document.querySelectorAll("[data-rm]").forEach(b=>b.onclick=(ev)=>{ ev.stopPropagation(); const i=+b.dataset.rm, a=photosOf(o.key).slice(); a.splice(i,1); A[o.key]=a;
+        if(o.labelKey){ const l=(Array.isArray(A[o.labelKey])?A[o.labelKey]:[]).slice(); l.splice(i,1); A[o.labelKey]=l; } save(); render(); });
       document.getElementById("pic").onchange=async ev=>{
-        const room=o.max-photosOf(o.key).length, files=Array.from(ev.target.files).slice(0,room), a=photosOf(o.key).slice();
+        const room=o.max-photosOf(o.key).length, files=Array.from(ev.target.files).slice(0,room), a=photosOf(o.key).slice(), first=a.length;
         for(const f of files){ const d=await shrink(f); if(d) a.push(d); }
-        A[o.key]=a; save(); render(); };
-    }, valid:()=>true, has:()=>photosOf(o.key).length>0 }));
+        A[o.key]=a; if(o.labelKey) selPic=Math.min(first,a.length-1); save(); render(); };
+    }, valid:()=>true, has:()=>photosOf(o.key).length>0 }); });
 }
 function chapter(num, eyebrow, title, lead){
   const c=ctx();
@@ -446,7 +470,7 @@ const ET = `If ${BR} was a...`;
   valid:()=>true, has:()=>!!A.cSeason || !!A.cColor })); })();
 textScreen({ key:"banthem", eyebrow:BR, title:`Her <em>anthem.</em> The song she'd sing without being asked.`, label:"Song and artist", optional:true });
 textScreen({ key:"bword", area:true, eyebrow:BR, title:`A word or phrase only <em>her people</em> understand.`, label:"The word, and where it came from", note:"Could become a game.", optional:true });
-photoScreen({ key:"photos", max:3, capKey:"photoCap", capLabel:"What are they, and why are they her?", eyebrow:`Show us ${e(BR)}`, title:`Send pictures that are <em>so her.</em>`, note:`Up to three photos that remind you of her: an animal, a place, a mood, a meme. We'll show ${e(BR)} all of them together, without saying who sent what.` });
+photoScreen({ key:"photos", max:3, labelKey:"photoLabels", eyebrow:`Show us ${e(BR)}`, title:`Send pictures that are <em>so her.</em>`, note:`Up to three photos that remind you of her: an animal, a place, a mood, a meme. We'll show ${e(BR)} all of them together, without saying who sent what.` });
 photoScreen({ key:"withPhoto", max:1, capKey:"withCap", capLabel:"What's the story?", eyebrow:`You and ${e(BR)}`, title:`A picture of <em>you and ${e(BR)}</em> together.`, note:`Your favourite one of the two of you.` });
 
 // 05 THE CONFIDENTIAL FILES (organiser only)
@@ -512,12 +536,12 @@ async function buildPdf(){
   const newPage=()=>{ pages.push(cur); cur=[]; y=M; };
   const text=(str,size,bold,col)=>{ wrap(str,size,bold).forEach(l=>{ if(y+size*1.3>BOT) newPage(); cur.push(`BT /F${bold?2:1} ${size} Tf ${col} rg ${M} ${(PH-y-size).toFixed(1)} Td (${pdfEsc(l)}) Tj ET`); y+=size*1.4; }); };
   const gap=(n)=>{ y+=n; };
-  const picRow=async(list)=>{ const infos=(await Promise.all(list.map(imgInfo))).filter(Boolean); const w=(CW-20)/3; let rowH=0, x=M; const row=[]; infos.forEach(im=>{ const h=w*im.h/im.w; rowH=Math.max(rowH,h); row.push({im,h}); });
-    if(y+rowH>BOT) newPage();
-    row.forEach(({im,h})=>{ imgs.push(im); cur.push(`q ${w.toFixed(1)} 0 0 ${h.toFixed(1)} ${x.toFixed(1)} ${(PH-y-h).toFixed(1)} cm /Im${imgs.length-1} Do Q`); x+=w+10; }); y+=rowH+14; };
+  const picRow=async(list,lbls)=>{ const infos=await Promise.all(list.map(imgInfo)); const w=(CW-20)/3; let rowH=0, x=M; const row=[]; infos.forEach((im,i)=>{ if(!im) return; const h=w*im.h/im.w; rowH=Math.max(rowH,h); row.push({im,h,l:(lbls&&lbls[i])||""}); }); const lab=row.some(r=>r.l)?14:0;
+    if(y+rowH+lab>BOT) newPage();
+    row.forEach(({im,h,l})=>{ if(l) cur.push(`BT /F2 9 Tf 0.1 0.25 0.2 rg ${x.toFixed(1)} ${(PH-y-h-10).toFixed(1)} Td (${pdfEsc(l.length>26?l.slice(0,25)+"…":l)}) Tj ET`); imgs.push(im); cur.push(`q ${w.toFixed(1)} 0 0 ${h.toFixed(1)} ${x.toFixed(1)} ${(PH-y-h).toFixed(1)} cm /Im${imgs.length-1} Do Q`); x+=w+10; }); y+=rowH+lab+14; };
   text(`The Bridesmaid Files: ${A.name||""}`,20,true,"0.06 0.25 0.2"); gap(2); text(`Answers for ${CONFIG.organiser}`,10,false,"0.4 0.4 0.4"); gap(10);
-  const sec=async(title,list)=>{ if(!list.length) return; gap(4); text(title.toUpperCase(),8.5,true,"0.45 0.36 0.15"); gap(2); for(let i=0;i<list.length;i+=3) await picRow(list.slice(i,i+3)); };
-  await sec(`Pictures that are ${BR}`,photos()); await sec(`Picture of me and ${BR}`,photosOf("withPhoto"));
+  const sec=async(title,list,lbl)=>{ if(!list.length) return; gap(4); text(title.toUpperCase(),8.5,true,"0.45 0.36 0.15"); gap(2); for(let i=0;i<list.length;i+=3) await picRow(list.slice(i,i+3),(lbl||[]).slice(i,i+3)); };
+  await sec(`Pictures that are ${BR}`,photos(),A.photoLabels||[]); await sec(`Picture of me and ${BR}`,photosOf("withPhoto"));
   Object.keys(LABELS).forEach(k=>{ const v=A[k]; if(v===undefined||v===""||(Array.isArray(v)&&!v.length)) return; const out=Array.isArray(v)?v.map(x=>NAMES[x]||x).join(", "):v; gap(8); text(String(LABELS[k]).toUpperCase(),8.5,true,"0.45 0.36 0.15"); text(out,11,false,"0.1 0.1 0.1"); });
   pages.push(cur);
   // assemble
@@ -567,7 +591,7 @@ const LABELS = {
 const NAMES = Object.fromEntries(TYPES.map(t=>[t[0],t[1]])); NAMES.none="Nothing, up for anything";
 function sheetParts(){
   let h=`<h1>The Bridesmaid Files: ${e(A.name||"")}</h1><div class="sub">Confidential. For ${e(CONFIG.organiser)} only.</div>`, t=`THE BRIDESMAID FILES: ${A.name||""}\n`;
-  if(photos().length) h+=`<h3>Pictures that are ${e(BR)}</h3><div class="pics">${photos().map(src=>`<img src="${src}" alt="">`).join("")}</div>`;
+  if(photos().length) h+=`<h3>Pictures that are ${e(BR)}</h3><div class="pics">${photos().map((src,i)=>`<figure><img src="${src}" alt=""><figcaption>${e((A.photoLabels||[])[i]||"")}</figcaption></figure>`).join("")}</div>`;
   if(photosOf("withPhoto").length) h+=`<h3>Picture of me and ${e(BR)}</h3><div class="pics">${photosOf("withPhoto").map(src=>`<img src="${src}" alt="">`).join("")}</div>`;
   Object.keys(LABELS).forEach(k=>{ const v=A[k]; if(v===undefined||v===""||(Array.isArray(v)&&!v.length)) return;
     const out = Array.isArray(v) ? v.map(x=>NAMES[x]||x).join(", ") : v; h+=`<h3>${LABELS[k]}</h3><p>${e(out)}</p>`; t+=`\n${LABELS[k]}: ${out}`; });
