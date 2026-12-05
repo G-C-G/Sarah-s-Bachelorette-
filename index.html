@@ -299,7 +299,6 @@ const TYPES = [
 const HUMOUR = ["Clever, witty humour","Sarcasm and playful teasing","Silly and ridiculous humour","Dry humour and deadpan jokes","Dramatic storytelling","Dark humour","Random, unexpected humour","A mixture of everything"];
 const TALK = ["Fashion and beauty","Health and medicine","Music","Relationships","Travel","Food","Celebrity culture","Films and TV","Business and money","Sport"];
 const CELEB = ["Pretty details and decor","Lots of laughing","Messages from her people","Big surprises","Music and dancing","Glam and luxury","Her favourite people there","Something nobody has done before","Quiet, cosy moments"];
-const SPOT = ["Please, no","Rather not","Only if I'm picked","Happy to","Put me first"];
 const LABELS_CHIPS = ["Handle with snacks","May disappear without warning","Will probably overthink this","Needs music to function","Can and will take 100 pictures","Not responsible for spontaneous decisions","May cause uncontrollable laughter","Comes with unsolicited advice"];
 
 /* ---------- STATE ---------- */
@@ -458,7 +457,6 @@ THEME="ivory"; STAMP=""; CHAP="03 · The Bridesmaid Files";
 chapter("03",`Chapter three · You`,`The <em>Bridesmaid Files.</em>`,"Now, about you. Tell us what you'd actually enjoy. The games get built from this, so be honest.");
 pickScreen({ key:"love", list:true, eyebrow:"Your games", title:`Which games would you <em>actually enjoy?</em>`, note:"Pick as many as you like. Be honest, this decides the night.", opts:TYPES });
 pickScreen({ key:"nope", list:true, eyebrow:"Your games", title:`Which ones make you <em>leave the room?</em>`, note:"Pick as many as you like. We'll keep them away from you.", opts:TYPES, noneLabel:"Nothing, I'm up for anything", exclude:"love" });
-scaleScreen({ key:"spot", eyebrow:"Your games", title:`Would you be <em>put on the spot</em> in a game?`, note:"Like being picked to act, sing or answer in front of everyone.", opts:SPOT });
 textScreen({ key:"song", eyebrow:"Karaoke roulette", title:`Gun to your head, you have to sing. <em>What song?</em>`, label:"Song and artist", optional:true });
 chipScreen({ key:"label", eyebrow:"Your file", title:`Your personal <em>warning label.</em>`, note:`Pick one or write your own. Becomes a clue for ${e(BR)} to match.`, opts:LABELS_CHIPS.map(x=>[x]) });
 textScreen({ key:"never", area:true, eyebrow:"Your file", title:`One thing <em>${e(BR)} would never guess</em> about you.`, label:"Your answer", note:"The main clue. Make it good." });
@@ -593,12 +591,12 @@ const LABELS = {
   name:"Name",
   humour:`${BR}: sense of humour`, talk:`${BR}: could talk about for hours`, talk_o:`${BR}: could talk about (other)`,
   sGames:`Games ${BR} would enjoy`, celebrated:`Would make ${BR}'s night special`, celebrated_o:`Would make ${BR}'s night special (other)`, humour_o:`${BR}: sense of humour (other)`,
-  love:"Games they'd enjoy", nope:"Games to avoid", spot:"Being put on the spot in games (1 = please no, 5 = put me first)", song:"Karaoke song", label:"Warning label", never:`${BR} would never guess`,
+  love:"Games they'd enjoy", nope:"Games to avoid", song:"Karaoke song", label:"Warning label", never:`${BR} would never guess`,
   banthem:`${BR}: anthem`, bword:`${BR}: inside word`, photoCap:"Her pictures, and why", withCap:"Picture of you and her: the story",
   bred:`${BR}: red lines`, bnote:"Note or wish for her", allergies:"Allergies", diet:"Diet"
 };
 const NAMES = Object.fromEntries(TYPES.map(t=>[t[0],t[1]])); NAMES.none="Nothing, up for anything";
-const scaleOut=(k,v)=> k==="spot" ? `${v}: ${SPOT[v-1]||""}` : null;
+const scaleOut=()=>null;
 function sheetParts(){
   let h=`<h1>The Bridesmaid Files: ${e(A.name||"")}</h1><div class="sub">Confidential. For ${e(CONFIG.organiser)} only.</div>`, t=`THE BRIDESMAID FILES: ${A.name||""}\n`;
   if(photos().length) h+=`<h3>Pictures that are ${e(BR)}</h3><div class="pics">${photos().map((src,i)=>`<figure><img src="${src}" alt=""><figcaption>${e((A.photoLabels||[])[i]||"")}</figcaption></figure>`).join("")}</div>`;
