@@ -25,7 +25,7 @@ jobs:
       - name: Keep only what the site needs
         run: |
           mkdir _site
-          cp index.html song.mp3 preview.jpg robots.txt .nojekyll _site/
+          cp index.html song.mp3 card.jpg robots.txt .nojekyll _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
